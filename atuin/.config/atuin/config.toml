@@ -1,4 +1,4 @@
-sync_address = "http://edoras:8899"
+sync_address = "http://100.85.9.75:8899"
 
 # Enter runs the selected command straight away; Tab puts it on the line to edit
 enter_accept = true

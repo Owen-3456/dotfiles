@@ -1,0 +1,7 @@
+{
+    "cleanmenu": false,
+    "diffmenu": false,
+    "cleanAfter": true,
+    "removemake": "yes",
+    "sudoloop": true
+}

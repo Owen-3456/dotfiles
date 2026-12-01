@@ -117,6 +117,7 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 - **Atuin** (`atuin/.config/atuin/config.toml`): syncs to a self-hosted server (`http://edoras:8899`), compact inline search UI, Enter runs the selected command (Tab to edit it first), and the up arrow only cycles through commands run in the current directory.
 - **Starship** (`starship/.config/starship.toml`): plain single-line prompt in mid-brightness contrasting colours, with extra context pushed to the right edge. Left: `user@host:` (󰣀 over SSH, red user as root), path with the repo root in bold, git branch / state / status / `+-` line counts, Python venv, a sudo-cached icon and a `❯` that turns red on failure. Right: exit code, duration of commands over 2s, background jobs, language versions (inside projects only), Docker/Kubernetes context, RAM and battery warnings, and the time.
 - **Yazi** (`yazi/.config/yazi/yazi.toml`): terminal file manager, opened with `y`. Folders first, natural sort (file2 before file10), sizes on the right, hidden files off (`.` toggles them). Files open in `$EDITOR` (micro).
+- **Yay** (`yay/.config/yay/config.json`): only the settings that differ from yay's defaults. No clean-build or diff menus when installing from the AUR, build files and build-only dependencies removed afterwards, and sudo kept alive during long builds. Note that `yay --save` rewrites this file with every setting.
 - **yt-dlp** (`yt-dlp/.config/yt-dlp/config`): up to 1080p, preferring H.264 + AAC, merged to mp4 so it plays everywhere. Saves to `~/Downloads`, with playlist videos in a folder named after the playlist. Embeds metadata, chapters, the thumbnail (as jpg) and English subtitles; never overwrites, and downloads 4 fragments at once. Command-line options override it (e.g. `-f bestaudio`, `-P <dir>`).
 - **Alacritty** (`alacritty/.config/alacritty/alacritty.toml`): JetBrainsMono Nerd Font 12, opacity 0.9, non-blinking beam cursor, starts maximized, 10,000-line scrollback, runs zsh. Colour scheme uses the same palette as the Starship prompt.
 - **Tealdeer** (`tealdeer/.config/tealdeer/config.toml`): the `tldr` command. Page cache refreshes itself weekly; colours use the terminal's ANSI palette.
@@ -148,6 +149,7 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 ├── starship/       # Shell prompt
 ├── tealdeer/       # tldr pages
 ├── tmux/           # Terminal multiplexer
+├── yay/            # AUR helper
 ├── yazi/           # File manager
 ├── yt-dlp/         # Video downloader
 └── zsh/            # Zsh shell

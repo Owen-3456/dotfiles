@@ -1,0 +1,8 @@
+# Use the terminal's own colour palette so bat matches the Alacritty scheme
+--theme="ansi"
+
+# Line numbers, git changes and file header (the cat/less aliases override this)
+--style="numbers,changes,header"
+
+# Show tabs as 4 spaces
+--tabs=4

@@ -41,6 +41,7 @@ stow --no-folding -d ~/.dotfiles -t ~ <package>
 
 - **Shell**: case-insensitive completion with menu select, `**` recursive globbing, spelling correction, flow control disabled (`stty -ixon`).
 - **History**: [Atuin](https://atuin.sh/) is the single source of truth. Zsh keeps only a 10,000-entry in-memory buffer (for autosuggestions) and writes no `.zsh_history`. Commands starting with a space aren't recorded.
+- **fzf**: every picker opens top-down with a border and inline counts. When `fd` is installed it lists files for Ctrl+t / Alt+c (hidden files included, `.git` excluded), and both show previews.
 - **Environment**: `EDITOR=nano`, `VISUAL=code -w`, XDG base directories. PATH adds `~/.local/bin`, `~/.cargo/bin` and the Flatpak export dirs.
 
 ### Plugins
@@ -118,6 +119,7 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 - **Alacritty** (`alacritty/.config/alacritty/alacritty.toml`): JetBrainsMono Nerd Font 12, opacity 0.9, non-blinking beam cursor, starts maximized, 10,000-line scrollback, runs zsh. Colour scheme uses the same palette as the Starship prompt.
 - **Tmux** (`tmux/.tmux.conf`): dark minimal theme with a centred window list. Mouse support, windows and panes numbered from 1, 50,000-line scrollback, `prefix + r` reloads. Plugins via [TPM](https://github.com/tmux-plugins/tpm): `tmux-sensible`, `tmux-resurrect` + `tmux-continuum` (sessions saved and auto-restored) and `tmux-yank`.
 - **Nano** (`nano/.nanorc`): syntax highlighting, 4-space soft tabs, auto-indent, line numbers, soft wrap, mouse support, spell check with `aspell`, backups in `~/.nano/backups`. Keys are remapped to common defaults: **Ctrl+S** save, **Ctrl+Q** quit, **Ctrl+C** / **Ctrl+X** / **Ctrl+V** copy / cut / paste, **Ctrl+Z** / **Ctrl+Y** undo / redo, **Ctrl+F** find, **Ctrl+H** replace, **Ctrl+G** go to line.
+- **Bat** (`bat/.config/bat/config`): `ansi` theme so it follows the terminal colours, line numbers + git changes + header by default, 4-space tabs.
 - **Fastfetch** (`fastfetch/.config/fastfetch/config.jsonc`): boxed layout covering hardware, OS, software and uptime, plus an "OS Age" field from the root filesystem's creation date.
 - **SSH** (`ssh/.ssh/config`): client defaults only, no hosts or keys. Keepalives, connection reuse (`ControlMaster`, 10 min persist), `accept-new` host keys, hashed `known_hosts`, keys added to the agent on first use, no agent/X11 forwarding. Machine-specific hosts go in `~/.ssh/config.d/` (untracked), which takes priority.
 
@@ -131,6 +133,7 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 ├── packages.txt    # Packages installed by install.sh
 ├── alacritty/      # Terminal emulator
 ├── atuin/          # Shell history sync
+├── bat/            # cat replacement
 ├── fastfetch/      # System info display
 ├── nano/           # Text editor
 ├── ssh/            # SSH client

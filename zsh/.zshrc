@@ -32,7 +32,6 @@ export XDG_CACHE_HOME="$HOME/.cache"
 # Misc environment
 export EDITOR=nano
 export VISUAL="code -w"
-export BAT_THEME="ansi"  # Consistent colors with terminal theme
 
 # Path setup (idempotent additions)
 typeset -U path  # unique entries only
@@ -110,6 +109,16 @@ zstyle ':fzf-tab:*' fzf-command fzf
 zstyle ':fzf-tab:*' switch-group ',' '.'
 zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always $realpath 2>/dev/null || ls -1 --color=always $realpath'
 zstyle ':fzf-tab:complete:*:*' fzf-preview 'if [[ -d $realpath ]]; then eza -1 --color=always $realpath 2>/dev/null || ls -1 --color=always $realpath; elif [[ -f $realpath ]]; then bat --color=always --style=numbers --line-range=:500 $realpath 2>/dev/null || cat $realpath; fi'
+
+# FZF defaults: shared look for every picker, and fd for file/dir listing
+export FZF_DEFAULT_OPTS="--layout=reverse --border --info=inline --cycle"
+if (( $+commands[fd] )); then
+    export FZF_DEFAULT_COMMAND="fd --type f --hidden --exclude .git"
+    export FZF_CTRL_T_COMMAND="fd --hidden --exclude .git"
+    export FZF_ALT_C_COMMAND="fd --type d --hidden --exclude .git"
+fi
+export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:500 {} 2>/dev/null || eza -1 --color=always {} 2>/dev/null'"
+export FZF_ALT_C_OPTS="--preview 'eza -1 --color=always {} 2>/dev/null || ls -1 {}'"
 
 # FZF shell integration (provides Ctrl+R, Ctrl+T, Alt+C keybindings)
 if (( $+commands[fzf] )); then
@@ -1005,13 +1014,13 @@ fzfdel() {
     local selected
     if (( $+commands[fd] )); then
         selected=$(fd --hidden --exclude .git --exclude .Trash --exclude .local/share/Trash |
-            fzf --multi --height 60% --reverse --border --prompt="Delete > " \
+            fzf --multi --height 60% --prompt="Delete > " \
                 --header="TAB to select multiple, ENTER to confirm" \
                 --preview '[[ -d {} ]] && ls -la {} || head -100 {}' \
                 --preview-window=right:50%:wrap)
     else
         selected=$(find . -not -path '*/.git/*' -not -path '*/.Trash/*' -not -path '*/.local/share/Trash/*' 2>/dev/null |
-            fzf --multi --height 60% --reverse --border --prompt="Delete > " \
+            fzf --multi --height 60% --prompt="Delete > " \
                 --header="TAB to select multiple, ENTER to confirm" \
                 --preview '[[ -d {} ]] && ls -la {} || head -100 {}' \
                 --preview-window=right:50%:wrap)
@@ -1078,9 +1087,9 @@ if [[ -o interactive ]]; then
         __fzf_insert_dir__() {
             local dir
             if (( $+commands[fd] )); then
-                dir=$(fd --type d --hidden --exclude .git | fzf --height 40% --reverse --border --prompt="Dirs > " --preview 'eza -1 --color=always {} 2>/dev/null || ls -la {}' --preview-window=right:50%:wrap)
+                dir=$(fd --type d --hidden --exclude .git | fzf --height 40% --prompt="Dirs > " --preview 'eza -1 --color=always {} 2>/dev/null || ls -la {}' --preview-window=right:50%:wrap)
             else
-                dir=$(find . -type d -not -path '*/.git/*' 2>/dev/null | fzf --height 40% --reverse --border --prompt="Dirs > " --preview 'ls -la {}' --preview-window=right:50%:wrap)
+                dir=$(find . -type d -not -path '*/.git/*' 2>/dev/null | fzf --height 40% --prompt="Dirs > " --preview 'ls -la {}' --preview-window=right:50%:wrap)
             fi
             if [[ -n "$dir" ]]; then
                 local quoted_dir="${(q)dir}"

@@ -1,8 +1,6 @@
 7zip
 alacritty
 aria2
-aspell
-aspell-en
 atuin
 bat
 btop
@@ -17,7 +15,7 @@ konsave
 libnotify
 libreoffice-fresh
 lm_sensors
-nano
+micro
 nmap
 pacman-contrib
 python

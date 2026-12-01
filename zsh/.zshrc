@@ -30,7 +30,7 @@ export XDG_STATE_HOME="$HOME/.local/state"
 export XDG_CACHE_HOME="$HOME/.cache"
 
 # Misc environment
-export EDITOR=nano
+export EDITOR=micro
 export VISUAL="code -w"
 
 # Path setup (idempotent additions)
@@ -93,7 +93,7 @@ export AUTO_NOTIFY_IGNORE=(
     "npm" "yarn" "pnpm" "bun" "deno"                    # Node package managers (interactive dev servers)
     "tmux" "screen" "byobu"                             # Terminal multiplexers
     "ssh" "mosh" "telnet"                               # Remote connections
-    "vi" "vim" "nvim" "nano" "emacs" "code" "opencode"  # Editors
+    "vi" "vim" "nvim" "nano" "micro" "emacs" "code" "opencode"  # Editors
     "less" "more" "man" "tldr" "bat"                    # Pagers/viewers
     "htop" "btop" "top" "watch"                         # System monitors
     "python" "python3" "node" "irb" "ruby"              # REPLs
@@ -140,6 +140,7 @@ alias cp='cp -i'
 alias mv='mv -i'
 (( $+commands[trash] )) && alias rm='trash -v'
 alias mkdir='mkdir -p'
+(( $+commands[micro] )) && alias nano='micro'  # muscle memory
 
 # Enhanced ls variants using eza (with fallback to ls)
 if (( $+commands[eza] )); then

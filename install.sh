@@ -306,13 +306,14 @@ is_stowed() { [[ " ${stowed[*]} " == *" $1 "* ]]; }
 # =========================
 step "Finishing up"
 
-# .nanorc sets backupdir; nano refuses to start if that directory doesn't exist
-if is_stowed nano; then
-    if mkdir -p "$HOME/.nano/backups"; then
-        ok "Created ~/.nano/backups"
+# micro's backupdir: micro only creates the last folder, and can't save files
+# at all if making a backup fails
+if is_stowed micro; then
+    if mkdir -p "$HOME/.local/state/micro/backups"; then
+        ok "Created ~/.local/state/micro/backups"
     else
-        warn "Couldn't create ~/.nano/backups; nano won't start until it exists"
-        problems+=("Couldn't create ~/.nano/backups (needed for nano to start)")
+        warn "Couldn't create ~/.local/state/micro/backups; micro can't save files until it exists"
+        problems+=("Couldn't create ~/.local/state/micro/backups (needed for micro to save)")
     fi
 fi
 

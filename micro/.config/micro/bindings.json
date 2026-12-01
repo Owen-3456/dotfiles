@@ -1,0 +1,8 @@
+{
+    "Ctrl-r": "command-edit:replace ",
+    "Ctrl-g": "command-edit:goto ",
+    "F1": "ToggleHelp",
+
+    "OldBackspace": "DeleteWordLeft",
+    "CtrlDelete": "DeleteWordRight"
+}

@@ -1,0 +1,44 @@
+{
+    "colorscheme": "terminal",
+
+    "tabsize": 4,
+    "tabstospaces": true,
+    "autoindent": true,
+    "rmtrailingws": true,
+    "hltrailingws": true,
+    "eofnewline": true,
+
+    "softwrap": true,
+    "wordwrap": true,
+    "ruler": true,
+    "diffgutter": true,
+    "showchars": "tab=»",
+    "scrollbar": true,
+    "matchbrace": true,
+    "hlsearch": true,
+    "ignorecase": false,
+
+    "savecursor": true,
+    "saveundo": true,
+    "permbackup": true,
+    "backupdir": "~/.local/state/micro/backups",
+
+    "mkparents": true,
+    "autosu": true,
+    "parsecursor": true,
+    "reload": "auto",
+    "clipboard": "terminal",
+
+    "ft:makefile": {
+        "tabstospaces": false
+    },
+    "ft:go": {
+        "tabstospaces": false
+    },
+    "ft:yaml": {
+        "tabsize": 2
+    },
+    "ft:markdown": {
+        "rmtrailingws": false
+    }
+}

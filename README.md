@@ -23,7 +23,7 @@ git clone https://github.com/Owen-3456/dotfiles.git ~/.dotfiles
 4. Installs `yay` and offers to remove any other AUR helper (paru, pikaur, ...)
 5. Installs everything in [`packages.txt`](packages.txt)
 6. Stows the packages you pick. If a file is already in the way, you can rename it to `*.old`, delete it, or skip that package
-7. Creates `~/.nano/backups`, makes `~/.ssh` private (700), installs TPM for tmux, and sets zsh as your default shell
+7. Creates `~/.nano/backups`, links the konsave Plasma profile (and offers to apply it), makes `~/.ssh` private (700), installs TPM for tmux, and sets zsh as your default shell
 
 Afterwards, log out and back in. Zinit installs its plugins on the first shell start. Then run `atuin login` (or `atuin register`) and `atuin sync`, and press `prefix + I` inside tmux to install its plugins.
 
@@ -121,6 +121,7 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 - **Nano** (`nano/.nanorc`): syntax highlighting, 4-space soft tabs, auto-indent, line numbers, soft wrap, mouse support, spell check with `aspell`, backups in `~/.nano/backups`. Keys are remapped to common defaults: **Ctrl+S** save, **Ctrl+Q** quit, **Ctrl+C** / **Ctrl+X** / **Ctrl+V** copy / cut / paste, **Ctrl+Z** / **Ctrl+Y** undo / redo, **Ctrl+F** find, **Ctrl+H** replace, **Ctrl+G** go to line.
 - **Bat** (`bat/.config/bat/config`): `ansi` theme so it follows the terminal colours, line numbers + git changes + header by default, 4-space tabs.
 - **Fastfetch** (`fastfetch/.config/fastfetch/config.jsonc`): boxed layout covering hardware, OS, software and uptime, plus an "OS Age" field from the root filesystem's creation date.
+- **Konsave** (`konsave/.config/konsave/conf.yaml`): saves the KDE Plasma desktop (theme, panels and widgets, KWin, shortcuts, input, lock screen, power, GTK theme, wallpaper) as the `plasma` profile in `konsave/.config/konsave/profiles/plasma`. `install.sh` links that folder into `~/.config/konsave/profiles` and offers to apply it. After changing desktop settings, run `konsave -s plasma -f` to save them into the repo; `konsave -a plasma` applies it (then log out and back in). Sessions and monitor layout are left out on purpose.
 - **SSH** (`ssh/.ssh/config`): client defaults only, no hosts or keys. Keepalives, connection reuse (`ControlMaster`, 10 min persist), `accept-new` host keys, hashed `known_hosts`, keys added to the agent on first use, no agent/X11 forwarding. Machine-specific hosts go in `~/.ssh/config.d/` (untracked), which takes priority.
 
 ---
@@ -135,6 +136,7 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 ├── atuin/          # Shell history sync
 ├── bat/            # cat replacement
 ├── fastfetch/      # System info display
+├── konsave/        # KDE Plasma desktop profile
 ├── nano/           # Text editor
 ├── ssh/            # SSH client
 ├── starship/       # Shell prompt

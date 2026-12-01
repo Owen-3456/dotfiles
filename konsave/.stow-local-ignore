@@ -1,0 +1,3 @@
+# The profile folder is linked as a whole by install.sh, not file by file:
+# konsave replaces files inside it, which would turn stowed symlinks into copies
+^/\.config/konsave/profiles

@@ -1,0 +1,66 @@
+---
+# Konsave config: which KDE Plasma files make up a profile.
+#
+# The "plasma" profile lives in this repo (profiles/plasma) and install.sh links
+# ~/.config/konsave/profiles/plasma to it, so saving writes straight into the repo:
+#   konsave -s plasma -f    save the current desktop into the repo
+#   konsave -a plasma       apply it (log out and back in afterwards)
+#
+# Deliberately left out, because they're per-machine state rather than settings:
+# saved sessions (ksmserverrc), monitor layout (kscreenrc, kwinoutputconfig.json)
+# and KDE's migration bookkeeping (kconf_updaterc).
+#
+# Placeholders: $HOME, $CONFIG_DIR (~/.config), $SHARE_DIR (~/.local/share).
+# Missing entries are skipped, so it's fine to list files that may not exist yet.
+
+save:
+    configs:
+        location: "$CONFIG_DIR"
+        entries:
+            # Theme, colours, fonts, icons
+            - kdeglobals
+            - breezerc
+            - ksplashrc
+            # Window manager: effects, virtual desktops, tiling, window rules
+            - kwinrc
+            - kwinrulesrc
+            # Panels, widgets and wallpaper
+            - plasma-org.kde.plasma.desktop-appletsrc
+            - plasmashellrc
+            - plasmarc
+            # Shortcuts and input devices
+            - kglobalshortcutsrc
+            - kcminputrc
+            - kxkbrc
+            # Lock screen, power, notifications, locale
+            - kscreenlockerrc
+            - powerdevilrc
+            - plasmanotifyrc
+            - plasma-localerc
+            # Apps
+            - krunnerrc
+            - klipperrc
+            - dolphinrc
+            - spectaclerc
+
+    # GTK apps follow the Plasma theme (only settings.ini; the rest of these
+    # folders holds bookmarks and other per-machine state)
+    gtk3:
+        location: "$CONFIG_DIR/gtk-3.0"
+        entries:
+            - settings.ini
+    gtk4:
+        location: "$CONFIG_DIR/gtk-4.0"
+        entries:
+            - settings.ini
+
+    # Desktop and lock screen point at this file
+    wallpaper:
+        location: "$HOME/Pictures"
+        entries:
+            - background.jpg
+
+# Only used by `konsave -e` (export to a .knsv archive); not needed here.
+# Must be {} rather than empty: konsave's parser can't handle a blank section.
+export: {}
+...

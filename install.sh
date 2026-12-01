@@ -197,7 +197,8 @@ fi
 command -v stow >/dev/null || die "stow isn't installed."
 
 # Print the files in $HOME that stowing a package would clobber. Targets that
-# already resolve into the repo (i.e. previously stowed) don't count.
+# already resolve into the repo (i.e. previously stowed) don't count. Skips what
+# stow itself ignores: .stow-local-ignore and the konsave profiles (linked separately).
 find_conflicts() {
     local pkg=$1 src target
     while IFS= read -r -d '' src; do
@@ -205,7 +206,8 @@ find_conflicts() {
         [[ -e "$target" || -L "$target" ]] || continue
         [[ "$(realpath -m "$target")" == "$(realpath -m "$src")" ]] && continue
         printf '%s\n' "$target"
-    done < <(find "$DOTFILES_DIR/$pkg" \( -type f -o -type l \) -print0)
+    done < <(find "$DOTFILES_DIR/$pkg" -path "$DOTFILES_DIR/$pkg/.config/konsave/profiles" -prune \
+        -o \( -type f -o -type l \) ! -name .stow-local-ignore -print0)
 }
 
 # Rename a file to <file>.old, adding a timestamp if that's already taken
@@ -324,6 +326,34 @@ if is_stowed ssh; then
     fi
 fi
 
+# Link the Plasma profile folder into konsave, then offer to apply it
+if is_stowed konsave; then
+    profile_src="$DOTFILES_DIR/konsave/.config/konsave/profiles/plasma"
+    profile_dst="$HOME/.config/konsave/profiles/plasma"
+    if [[ "$(realpath -m "$profile_dst")" == "$profile_src" ]]; then
+        ok "konsave profile already linked"
+    else
+        if [[ -e "$profile_dst" || -L "$profile_dst" ]]; then
+            rename_old "$profile_dst" || problems+=("Couldn't move existing konsave profile out of the way")
+        fi
+        if mkdir -p "${profile_dst%/*}" && ln -s "$profile_src" "$profile_dst"; then
+            ok "Linked konsave profile 'plasma'"
+        else
+            warn "Couldn't link the konsave profile"
+            problems+=("konsave profile not linked")
+        fi
+    fi
+    if [[ -d "$profile_dst" ]] && command -v konsave >/dev/null \
+        && confirm "Apply the saved KDE Plasma profile now? (overwrites current Plasma settings)" N; then
+        if konsave -a plasma; then
+            ok "Applied Plasma profile (log out and back in to see all of it)"
+        else
+            warn "konsave couldn't apply the profile"
+            problems+=("Plasma profile not applied; run: konsave -a plasma")
+        fi
+    fi
+fi
+
 # TPM isn't self-installing (zinit is, on first shell start)
 if is_stowed tmux; then
     if [[ -d "$HOME/.tmux/plugins/tpm" ]]; then
@@ -372,4 +402,5 @@ fi
 if is_stowed zsh; then info "Log out and back in (or run 'exec zsh'); zinit installs its plugins on first start"; fi
 if is_stowed atuin; then info "Atuin sync: 'atuin login' (or 'atuin register'), then 'atuin sync'"; fi
 if is_stowed tmux; then info "Tmux plugins: start tmux and press prefix + I"; fi
+if is_stowed konsave; then info "Plasma: after changing desktop settings, run 'konsave -s plasma -f' to save them into the repo"; fi
 echo

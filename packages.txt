@@ -13,6 +13,7 @@ fzf
 git
 inetutils
 jq
+konsave
 libnotify
 libreoffice-fresh
 lm_sensors

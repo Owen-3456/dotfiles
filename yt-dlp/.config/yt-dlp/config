@@ -1,0 +1,46 @@
+# yt-dlp config. Anything passed on the command line overrides these
+# (e.g. -f bestaudio for podcasts, -P to pick another folder).
+
+# =========================
+# Format
+# =========================
+# Up to 1080p, preferring H.264 + AAC so files play everywhere (TVs, Plex,
+# phones). Falls back to other codecs when H.264 isn't available.
+-S "res:1080,vcodec:h264,acodec:aac"
+--merge-output-format mp4
+
+# =========================
+# Output
+# =========================
+# Saved to ~/Downloads. Playlist videos go in a folder named after the playlist;
+# single videos fall back to "." and go straight into ~/Downloads.
+# (A "/" produced inside a field gets replaced, so the folder can't be
+# added conditionally; the "." fallback is the workaround.)
+-P "~/Downloads"
+-o "%(playlist_title|.)s/%(title)s [%(id)s].%(ext)s"
+
+# File date is the download time, not the upload date
+--no-mtime
+
+# Never overwrite an existing download
+--no-overwrites
+
+# =========================
+# Embedding
+# =========================
+--embed-metadata
+--embed-chapters
+
+# Thumbnail as cover art (converted to jpg, which every player supports)
+--embed-thumbnail
+--convert-thumbnails "jpg"
+
+# English subtitles (not auto-generated ones), embedded rather than kept as files
+--embed-subs
+--sub-langs "en.*,-live_chat"
+
+# =========================
+# Download
+# =========================
+# Fetch several fragments at once (faster for DASH/HLS streams)
+--concurrent-fragments 4

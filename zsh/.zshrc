@@ -100,7 +100,7 @@ export AUTO_NOTIFY_IGNORE=(
     "tig" "lazygit"                                     # Git interactive tools (git itself removed)
     "fzf" "ranger" "mc" "nnn" "lf"                      # File managers
     "music" "mpv" "vlc" "ffplay"                        # Media players
-    "serve" "ytdl"                                      # Custom interactive functions
+    "serve"                                             # Custom interactive functions
     "installpkg" "updatepkg" "removepkg"                # Interactive custom functions
 )
 
@@ -623,63 +623,6 @@ fzfkill() {
     else
         echo "No processes selected"
     fi
-}
-
-# Ytdl: download YouTube video into ~/Videos (mp4)
-ytdl() {
-    _require_cmd yt-dlp || return 1
-
-    local default_dir="$HOME/Videos"
-    local url quality download_dir height format
-
-    # Accept URL as first argument, or prompt interactively
-    if [[ -n "$1" ]]; then
-        url="$1"
-    else
-        read "url?YouTube URL: "
-        if [[ -z "$url" ]]; then
-            echo "No URL provided. Aborting."
-            return 1
-        fi
-    fi
-
-    # Accept quality as second argument, or prompt interactively
-    if [[ -n "$2" ]]; then
-        quality="$2"
-    else
-        read "quality?Quality (default 1080p): "
-    fi
-    quality=${quality:-1080p}
-
-    # Accept output directory as third argument, or prompt interactively
-    if [[ -n "$3" ]]; then
-        download_dir="$3"
-    else
-        read "download_dir?Output directory (default $default_dir): "
-    fi
-    download_dir=${download_dir:-$default_dir}
-    mkdir -p "$download_dir" || {
-        echo "Failed to create $download_dir"
-        return 1
-    }
-
-    (
-        builtin cd "$download_dir" || return
-
-        # Build a simple format string based on requested resolution
-        height=$(echo "$quality" | sed 's/[^0-9]//g')
-        if [[ -n "$height" ]]; then
-            format="bestvideo[height<=$height]+bestaudio[ext=m4a]/best"
-        else
-            format="bestvideo+bestaudio/best"
-        fi
-
-        if (( $+commands[aria2c] )); then
-            yt-dlp -f "$format" --merge-output-format mp4 --external-downloader aria2c -o '%(title)s-%(id)s.%(ext)s' "$url"
-        else
-            yt-dlp -f "$format" --merge-output-format mp4 -o '%(title)s-%(id)s.%(ext)s' "$url"
-        fi
-    )
 }
 
 # Openremote: open the current git origin remote URL in default browser

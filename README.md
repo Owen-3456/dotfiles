@@ -86,7 +86,6 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 | `extract <file>`             | Universal archive extractor (tar.*, zip, rar, 7z, gz, xz, zst, iso, deb, ...), falls back to bsdtar / 7z |
 | `topdf`                      | Convert `.docx` / `.pptx` in the current directory to PDF, then trash the originals                      |
 | `serve [port]`               | HTTP server in the current directory (python3, python, or php)                                           |
-| `ytdl [url] [quality] [dir]` | Download a video with `yt-dlp` (default 1080p into `~/Videos`)                                           |
 | `whatsmyip`                  | Show internal and external IP addresses                                                                  |
 | `weather [city]`             | Terminal weather forecast via `wttr.in`                                                                  |
 | `hb <file>`                  | Upload a file to Hastebin and copy the URL (plain HTTP)                                                  |
@@ -116,6 +115,7 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 
 - **Atuin** (`atuin/.config/atuin/config.toml`): syncs to a self-hosted server (`http://edoras:8899`), compact inline search UI, Enter runs the selected command (Tab to edit it first), and the up arrow only cycles through commands run in the current directory.
 - **Starship** (`starship/.config/starship.toml`): plain single-line prompt in mid-brightness contrasting colours, with extra context pushed to the right edge. Left: `user@host:` (󰣀 over SSH, red user as root), path with the repo root in bold, git branch / state / status / `+-` line counts, Python venv, a sudo-cached icon and a `❯` that turns red on failure. Right: exit code, duration of commands over 2s, background jobs, language versions (inside projects only), Docker/Kubernetes context, RAM and battery warnings, and the time.
+- **yt-dlp** (`yt-dlp/.config/yt-dlp/config`): up to 1080p, preferring H.264 + AAC, merged to mp4 so it plays everywhere. Saves to `~/Downloads`, with playlist videos in a folder named after the playlist. Embeds metadata, chapters, the thumbnail (as jpg) and English subtitles; never overwrites, and downloads 4 fragments at once. Command-line options override it (e.g. `-f bestaudio`, `-P <dir>`).
 - **Alacritty** (`alacritty/.config/alacritty/alacritty.toml`): JetBrainsMono Nerd Font 12, opacity 0.9, non-blinking beam cursor, starts maximized, 10,000-line scrollback, runs zsh. Colour scheme uses the same palette as the Starship prompt.
 - **Tmux** (`tmux/.tmux.conf`): dark minimal theme with a centred window list. Mouse support, windows and panes numbered from 1, 50,000-line scrollback, `prefix + r` reloads. Plugins via [TPM](https://github.com/tmux-plugins/tpm): `tmux-sensible`, `tmux-resurrect` + `tmux-continuum` (sessions saved and auto-restored) and `tmux-yank`.
 - **Micro** (`micro/.config/micro/`): replaces nano. `terminal` colour scheme built from the 16 ANSI colours, so it follows the Alacritty palette like bat does. 4-space soft tabs (real tabs for Makefiles and Go, 2 spaces for YAML), auto-indent, soft wrap, trailing whitespace highlighted and trimmed on save (except Markdown), git change markers in the gutter, remembers cursor position and undo history, permanent backups in `~/.local/state/micro/backups`, and saving root-owned files asks for sudo. Copy uses the terminal clipboard (OSC 52), which works in Alacritty and through tmux. Keys are micro's defaults (Ctrl+S/Q/C/V/X/Z/Y/F) plus Ctrl+R replace, Ctrl+G go to line, F1 help, and Ctrl+Backspace / Ctrl+Delete delete a word like in zsh.
@@ -141,6 +141,7 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 ├── ssh/            # SSH client
 ├── starship/       # Shell prompt
 ├── tmux/           # Terminal multiplexer
+├── yt-dlp/         # Video downloader
 └── zsh/            # Zsh shell
 ```
 

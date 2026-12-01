@@ -24,3 +24,44 @@ jobs:
       - name: Check .zshrc parses
         # -n parses without running anything, so no plugins or tools are needed
         run: zsh -n zsh/.zshrc
+
+  configs:
+    name: config files, packages.txt, README
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PyYAML
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq python3-yaml
+      - name: Run checks
+        # JSON / JSONC / TOML / YAML parse, packages.txt sorted and unique,
+        # README structure tree matches the stow packages
+        run: python3 .github/scripts/check_configs.py
+
+  tools:
+    name: tmux, ssh and stow
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tmux and stow
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tmux stow
+      - name: tmux config loads
+        # Actually loads it in a throwaway server, so misspelled options are
+        # caught (source-file -n only checks quoting). TPM is replaced by a
+        # stub that does nothing, since plugins aren't installed here.
+        run: |
+          export HOME=$(mktemp -d)
+          mkdir -p "$HOME/.config/tmux/plugins/tpm"
+          printf '#!/bin/sh\nexit 0\n' > "$HOME/.config/tmux/plugins/tpm/tpm"
+          chmod +x "$HOME/.config/tmux/plugins/tpm/tpm"
+          tmux -L ci -f /dev/null new-session -d
+          tmux -L ci source-file tmux/.config/tmux/tmux.conf
+          tmux -L ci kill-server
+      - name: ssh config parses
+        run: ssh -G -F ssh/.ssh/config example.com > /dev/null
+      - name: Every package stows cleanly
+        # Dry run (-n) into an empty fake home, the same way install.sh stows
+        run: |
+          home=$(mktemp -d)
+          for pkg in */; do
+            stow -n --no-folding -d . -t "$home" "${pkg%/}"
+          done

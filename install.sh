@@ -301,6 +301,16 @@ for pkg in "${selected[@]}"; do
 done
 (( ${#stowed[@]} )) || info "Nothing stowed"
 
+# Remove links left behind by files that were moved or deleted in the repo
+# (e.g. ~/.tmux.conf after tmux moved to ~/.config/tmux). Only broken links
+# that point into the repo are touched.
+while IFS= read -r -d '' link; do
+    [[ "$(realpath -m "$link")" == "$DOTFILES_DIR"/* ]] || continue
+    if rm -f -- "$link"; then
+        ok "Removed stale link ${link/#$HOME/\~}"
+    fi
+done < <(find "$HOME" -maxdepth 1 -xtype l -print0; find "$HOME/.config" -maxdepth 4 -xtype l -print0 2>/dev/null)
+
 # Was a package stowed in this run?
 is_stowed() { [[ " ${stowed[*]} " == *" $1 "* ]]; }
 
@@ -375,13 +385,13 @@ fi
 
 # TPM isn't self-installing (zinit is, on first shell start)
 if is_stowed tmux; then
-    if [[ -d "$HOME/.tmux/plugins/tpm" ]]; then
+    if [[ -d "$HOME/.config/tmux/plugins/tpm" ]]; then
         ok "TPM already installed"
-    elif confirm "Install TPM (tmux plugin manager) to ~/.tmux/plugins/tpm?"; then
-        if git clone --depth 1 https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"; then
+    elif confirm "Install TPM (tmux plugin manager) to ~/.config/tmux/plugins/tpm?"; then
+        if git clone --depth 1 https://github.com/tmux-plugins/tpm "$HOME/.config/tmux/plugins/tpm"; then
             ok "Installed TPM"
         else
-            warn "Couldn't install TPM. Install it later with: git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm"
+            warn "Couldn't install TPM. Install it later with: git clone https://github.com/tmux-plugins/tpm ~/.config/tmux/plugins/tpm"
             problems+=("TPM not installed")
         fi
     fi

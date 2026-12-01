@@ -131,6 +131,7 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 
 ```text
 ~/.dotfiles/
+├── .github/        # CI: shellcheck on install.sh, zsh syntax check on .zshrc
 ├── install.sh      # Setup script
 ├── packages.txt    # Packages installed by install.sh
 ├── alacritty/      # Terminal emulator

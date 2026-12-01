@@ -81,7 +81,10 @@ step "Checking system"
 [[ $EUID -ne 0 ]] || die "Run this as your normal user, not root (sudo is used where needed)."
 
 [[ -r /etc/os-release ]] || die "Can't detect the distro: /etc/os-release is missing."
+# os-release is read at runtime; shellcheck can't see it
+# shellcheck source=/dev/null
 distro_id=$(. /etc/os-release && printf '%s' "${ID:-}")
+# shellcheck source=/dev/null
 distro_name=$(. /etc/os-release && printf '%s' "${PRETTY_NAME:-${NAME:-unknown}}")
 [[ $distro_id == cachyos ]] || die "Unsupported distro: $distro_name. This script only supports CachyOS."
 command -v pacman >/dev/null || die "pacman wasn't found."
@@ -323,7 +326,7 @@ if is_stowed ssh; then
         ok "Set ~/.ssh permissions to 700"
     else
         warn "Couldn't set ~/.ssh permissions; run: chmod 700 ~/.ssh"
-        problems+=("~/.ssh permissions not set to 700")
+        problems+=("Couldn't set ~/.ssh permissions to 700")
     fi
 fi
 

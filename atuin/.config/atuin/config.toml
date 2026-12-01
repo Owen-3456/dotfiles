@@ -10,3 +10,10 @@ inline_height = 20
 # Up arrow only cycles through commands run in the current directory
 # (Ctrl+r still searches everything)
 filter_mode_shell_up_key_binding = "directory"
+
+# Background daemon: syncs every 5 minutes instead of only after commands.
+# autostart launches it from the shell when needed, so no systemd unit is required.
+[daemon]
+enabled = true
+autostart = true
+sync_frequency = 300

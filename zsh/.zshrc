@@ -98,7 +98,7 @@ export AUTO_NOTIFY_IGNORE=(
     "htop" "btop" "top" "watch"                         # System monitors
     "python" "python3" "node" "irb" "ruby"              # REPLs
     "tig" "lazygit"                                     # Git interactive tools (git itself removed)
-    "fzf" "ranger" "mc" "nnn" "lf"                      # File managers
+    "fzf" "ranger" "mc" "nnn" "lf" "yazi" "y"           # File managers
     "music" "mpv" "vlc" "ffplay"                        # Media players
     "serve"                                             # Custom interactive functions
     "installpkg" "updatepkg" "removepkg"                # Interactive custom functions
@@ -623,6 +623,18 @@ fzfkill() {
     else
         echo "No processes selected"
     fi
+}
+
+# Y: open yazi, and cd to wherever it was when you quit with q (Q quits without
+# changing directory). command rm / builtin cd skip the trash and zoxide aliases.
+y() {
+    _require_cmd yazi || return 1
+    local tmp cwd
+    tmp=$(mktemp -t yazi-cwd.XXXXXX)
+    yazi "$@" --cwd-file="$tmp"
+    IFS= read -r -d '' cwd < "$tmp"
+    [[ -n "$cwd" && "$cwd" != "$PWD" ]] && builtin cd -- "$cwd"
+    command rm -f -- "$tmp"
 }
 
 # Openremote: open the current git origin remote URL in default browser

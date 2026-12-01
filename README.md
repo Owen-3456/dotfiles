@@ -93,6 +93,7 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 | `portscan <host>`            | Full TCP port scan via `nmap`                                                                            |
 | `linutil`                    | Run Chris Titus' Linux utility script (asks first)                                                       |
 | `mkcd <dir>`                 | Create a directory and `cd` into it                                                                      |
+| `y [dir]`                    | Open the `yazi` file manager; quitting with `q` leaves the shell in its folder (`Q` doesn't) |
 | `cpg` / `mvg`                | Copy / move a file, then `cd` into the destination if it's a dir                                         |
 | `up <n>`                     | Go up N directory levels                                                                                 |
 | `gl` / `gs`                  | Pretty git log (graph, all branches) / short git status                                                  |
@@ -115,8 +116,10 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 
 - **Atuin** (`atuin/.config/atuin/config.toml`): syncs to a self-hosted server (`http://edoras:8899`), compact inline search UI, Enter runs the selected command (Tab to edit it first), and the up arrow only cycles through commands run in the current directory.
 - **Starship** (`starship/.config/starship.toml`): plain single-line prompt in mid-brightness contrasting colours, with extra context pushed to the right edge. Left: `user@host:` (󰣀 over SSH, red user as root), path with the repo root in bold, git branch / state / status / `+-` line counts, Python venv, a sudo-cached icon and a `❯` that turns red on failure. Right: exit code, duration of commands over 2s, background jobs, language versions (inside projects only), Docker/Kubernetes context, RAM and battery warnings, and the time.
+- **Yazi** (`yazi/.config/yazi/yazi.toml`): terminal file manager, opened with `y`. Folders first, natural sort (file2 before file10), sizes on the right, hidden files off (`.` toggles them). Files open in `$EDITOR` (micro).
 - **yt-dlp** (`yt-dlp/.config/yt-dlp/config`): up to 1080p, preferring H.264 + AAC, merged to mp4 so it plays everywhere. Saves to `~/Downloads`, with playlist videos in a folder named after the playlist. Embeds metadata, chapters, the thumbnail (as jpg) and English subtitles; never overwrites, and downloads 4 fragments at once. Command-line options override it (e.g. `-f bestaudio`, `-P <dir>`).
 - **Alacritty** (`alacritty/.config/alacritty/alacritty.toml`): JetBrainsMono Nerd Font 12, opacity 0.9, non-blinking beam cursor, starts maximized, 10,000-line scrollback, runs zsh. Colour scheme uses the same palette as the Starship prompt.
+- **Tealdeer** (`tealdeer/.config/tealdeer/config.toml`): the `tldr` command. Page cache refreshes itself weekly; colours use the terminal's ANSI palette.
 - **Tmux** (`tmux/.tmux.conf`): dark minimal theme with a centred window list. Mouse support, windows and panes numbered from 1, 50,000-line scrollback, `prefix + r` reloads. Plugins via [TPM](https://github.com/tmux-plugins/tpm): `tmux-sensible`, `tmux-resurrect` + `tmux-continuum` (sessions saved and auto-restored) and `tmux-yank`.
 - **Micro** (`micro/.config/micro/`): replaces nano. `terminal` colour scheme built from the 16 ANSI colours, so it follows the Alacritty palette like bat does. 4-space soft tabs (real tabs for Makefiles and Go, 2 spaces for YAML), auto-indent, soft wrap, trailing whitespace highlighted and trimmed on save (except Markdown), git change markers in the gutter, remembers cursor position and undo history, permanent backups in `~/.local/state/micro/backups`, and saving root-owned files asks for sudo. Copy uses the terminal clipboard (OSC 52), which works in Alacritty and through tmux. Keys are micro's defaults (Ctrl+S/Q/C/V/X/Z/Y/F) plus Ctrl+R replace, Ctrl+G go to line, F1 help, and Ctrl+Backspace / Ctrl+Delete delete a word like in zsh.
 - **mpv** (`mpv/.config/mpv/`): Vulkan `gpu-next` renderer on Wayland with Intel hardware decoding and the `high-quality` profile. HDR (HDR10, HLG, Dolby Vision) is handed straight to KWin, so it plays as real HDR when HDR is on in Display Settings and is tone-mapped otherwise; subtitles render at desktop white instead of full HDR brightness. Prefers English audio. Subtitles are set up (English, Noto Sans with an outline, matching `.srt` files load automatically) but off by default: only forced subtitles are picked, `j` cycles tracks and `v` shows or hides them. Resumes where you left off, stays on the last frame, uses a large cache for network shares, caps streams at 1080p, and saves PNG screenshots to `~/Pictures/Screenshots`. F5 / Shift+F5 switch the battery-saving profile, F6 / Shift+F6 motion interpolation.
@@ -143,7 +146,9 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 ├── mpv/            # Video player
 ├── ssh/            # SSH client
 ├── starship/       # Shell prompt
+├── tealdeer/       # tldr pages
 ├── tmux/           # Terminal multiplexer
+├── yazi/           # File manager
 ├── yt-dlp/         # Video downloader
 └── zsh/            # Zsh shell
 ```

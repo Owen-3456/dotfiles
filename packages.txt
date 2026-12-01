@@ -25,6 +25,7 @@ python
 ripgrep
 starship
 stow
+tealdeer
 tmux
 trash-cli
 ttf-jetbrains-mono-nerd
@@ -35,6 +36,7 @@ wget
 xclip
 xdg-utils
 yay
+yazi
 yt-dlp
 zoxide
 zsh

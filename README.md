@@ -82,8 +82,7 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 | `removepkg`       | `fzf` picker over installed packages, removed with unneeded deps; preview shows reverse deps             |
 | `updatepkg`       | Browse pending repo + AUR updates in `fzf`, then run a full `yay -Syu`                                   |
 | `fzfkill`         | `fzf` process picker sorted by CPU, with signal choice                                                   |
-| `fzfdel`          | `fzf` file picker, moves selection to trash (**Alt+x**)                                                  |
-| `sysinfo`         | System health dashboard: CPU, memory, disk, network, units, updates                                      |
+| `fzfdel`          | `fzf` file picker with eza / bat previews, moves selection to trash (**Alt+x**)                          |
 | `extract <file>`  | Universal archive extractor (tar.*, zip, rar, 7z, gz, xz, zst, iso, deb, ...), falls back to bsdtar / 7z |
 | `topdf`           | Convert `.docx` / `.pptx` in the current directory to PDF, then trash the originals                      |
 | `serve [port]`    | HTTP server in the current directory (python3, python, or php)                                           |

@@ -3,8 +3,11 @@
 *.swo
 *~
 
-# macOS
-.DS_Store
+# Backups made by install.sh when something is in the way (*.old) and of
+# /etc/fstab (fstab.bak-<date>), in case either ends up in the repo
+*.old
+*.old.*
+*.bak-*
 
 # Log files that might get generated
 *.log

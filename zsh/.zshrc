@@ -637,6 +637,14 @@ y() {
     command rm -f -- "$tmp"
 }
 
+# Plasma-save: save the current KDE Plasma desktop into the dotfiles' konsave
+# profile, then show which settings changed (commit them as usual)
+plasma-save() {
+    _require_cmd konsave || return 1
+    konsave -s plasma -f || return 1
+    git -C ~/.dotfiles status --short -- konsave
+}
+
 # Openremote: open the current git origin remote URL in default browser
 openremote() {
     local url

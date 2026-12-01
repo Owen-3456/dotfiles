@@ -94,6 +94,7 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 | `linutil`         | Run Chris Titus' Linux utility script (asks first)                                                       |
 | `mkcd <dir>`      | Create a directory and `cd` into it                                                                      |
 | `y [dir]`         | Open the `yazi` file manager; quitting with `q` leaves the shell in its folder (`Q` doesn't)             |
+| `plasma-save`     | Save the KDE Plasma desktop into the konsave profile in this repo, then show which settings changed      |
 | `cpg` / `mvg`     | Copy / move a file, then `cd` into the destination if it's a dir                                         |
 | `up <n>`          | Go up N directory levels                                                                                 |
 | `gl` / `gs`       | Pretty git log (graph, all branches) / short git status                                                  |

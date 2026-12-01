@@ -1,6 +1,5 @@
 7zip
 alacritty
-aria2
 atuin
 bat
 btop
@@ -19,6 +18,8 @@ lm_sensors
 micro
 mpv
 nmap
+noto-fonts
+openssh
 pacman-contrib
 python
 ripgrep

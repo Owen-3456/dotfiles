@@ -186,7 +186,7 @@ alias reload='exec zsh'
 
 # Git functions (more flexible than aliases)
 gl() {
-    git log --oneline --graph --decorate --all --color=always "$@" | less -R
+    git log --oneline --graph --decorate --all --color=always "$@" | command less -R  # real less: the less alias is bat, which has no -R
 }
 
 gs() {

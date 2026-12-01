@@ -805,6 +805,24 @@ topdf() {
 }
 
 # =========================
+# Completions for the functions above
+# =========================
+# extract: only archives extract() knows how to unpack
+compdef '_files -g "*.(#i)(tar|tar.gz|tgz|tar.bz2|tbz|tbz2|tar.xz|txz|tar.zst|tzst|tar.lz|tar.lzma|tar.lz4|gz|bz2|xz|lzma|zst|lz4|z|zip|jar|apk|whl|rar|7z|deb|iso|cpio|xar|cab)(-.)"' extract
+# y, mkcd, up: folders (up takes a number, so suggest none)
+compdef _directories y mkcd
+compdef '_message "number of levels to go up"' up
+# serve: a port, with common ones offered
+compdef '_arguments "1:port:(8000 8080 3000 5000 5173)"' serve
+# cpg / mvg: like cp / mv
+compdef _cp cpg
+compdef _mv mvg
+# portscan: hosts (from ~/.ssh/config and known_hosts)
+compdef _hosts portscan
+# weather: a free-form city name
+compdef '_message "city (blank for your location)"' weather
+
+# =========================
 # Keybindings and init
 # =========================
 

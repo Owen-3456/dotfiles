@@ -40,7 +40,7 @@ stow --no-folding -d ~/.dotfiles -t ~ <package>
 
 `zsh/.zshrc` is the core of this setup.
 
-- **Shell**: case-insensitive completion with menu select, `**` recursive globbing, spelling correction, flow control disabled (`stty -ixon`).
+- **Shell**: case-insensitive completion with menu select (custom functions complete too: `extract` offers only archives, `y` and `mkcd` folders, `serve` common ports), `**` recursive globbing, spelling correction, flow control disabled (`stty -ixon`).
 - **History**: [Atuin](https://atuin.sh/) is the single source of truth. Zsh keeps only a 10,000-entry in-memory buffer (for autosuggestions) and writes no `.zsh_history`. Commands starting with a space aren't recorded.
 - **fzf**: every picker opens top-down with a border and inline counts. When `fd` is installed it lists files for Ctrl+t / Alt+c (hidden files included, `.git` excluded), and both show previews.
 - **Environment**: `EDITOR=micro` (and `nano` is aliased to it), `VISUAL=code -w`, XDG base directories. PATH adds `~/.local/bin`, `~/.cargo/bin` and the Flatpak export dirs.

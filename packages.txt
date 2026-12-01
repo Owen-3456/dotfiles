@@ -24,6 +24,7 @@ nmap
 noto-fonts
 openssh
 pacman-contrib
+pkgfile
 python
 ripgrep
 starship

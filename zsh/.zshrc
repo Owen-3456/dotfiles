@@ -1004,6 +1004,10 @@ if [[ -o interactive ]]; then
     fi
 fi
 
+# Unknown command: say which package provides it (pkgfile, kept up to date by
+# pkgfile-update.timer, which install.sh enables)
+[[ -r /usr/share/doc/pkgfile/command-not-found.zsh ]] && source /usr/share/doc/pkgfile/command-not-found.zsh
+
 # Initialize starship prompt
 eval "$(starship init zsh)"
 

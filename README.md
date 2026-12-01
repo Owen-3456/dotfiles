@@ -24,7 +24,7 @@ git clone https://github.com/Owen-3456/dotfiles.git ~/.dotfiles
 5. Installs everything in [`packages.txt`](packages.txt)
 6. Stows the packages you pick. If a file is already in the way, you can rename it to `*.old`, delete it, or skip that package
 7. Sets up the network shares in [`shares.txt`](shares.txt) (see [Network shares](#network-shares))
-8. Enables weekly pacman cache cleanup (`paccache.timer`), creates micro's backup folder, links the konsave Plasma profile (and offers to apply it), makes `~/.ssh` private (700), installs TPM for tmux, and sets zsh as your default shell
+8. Enables weekly pacman cache cleanup (`paccache.timer`) and `pkgfile`'s daily file-list update, creates micro's backup folder, links the konsave Plasma profile (and offers to apply it), makes `~/.ssh` private (700), installs TPM for tmux, and sets zsh as your default shell
 
 Afterwards, log out and back in. Zinit installs its plugins on the first shell start. Then run `atuin login` (or `atuin register`) and `atuin sync`, and press `prefix + I` inside tmux to install its plugins.
 
@@ -40,7 +40,7 @@ stow --no-folding -d ~/.dotfiles -t ~ <package>
 
 `zsh/.zshrc` is the core of this setup.
 
-- **Shell**: case-insensitive completion with menu select (custom functions complete too: `extract` offers only archives, `y` and `mkcd` folders, `serve` common ports), `**` recursive globbing, spelling correction, flow control disabled (`stty -ixon`).
+- **Shell**: typing a command that isn't installed says which package provides it (`pkgfile`); case-insensitive completion with menu select (custom functions complete too: `extract` offers only archives, `y` and `mkcd` folders, `serve` common ports), `**` recursive globbing, spelling correction, flow control disabled (`stty -ixon`).
 - **History**: [Atuin](https://atuin.sh/) is the single source of truth. Zsh keeps only a 10,000-entry in-memory buffer (for autosuggestions) and writes no `.zsh_history`. Commands starting with a space aren't recorded.
 - **fzf**: every picker opens top-down with a border and inline counts. When `fd` is installed it lists files for Ctrl+t / Alt+c (hidden files included, `.git` excluded), and both show previews.
 - **Environment**: `EDITOR=micro` (and `nano` is aliased to it), `VISUAL=code -w`, XDG base directories. PATH adds `~/.local/bin`, `~/.cargo/bin` and the Flatpak export dirs.

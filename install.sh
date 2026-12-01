@@ -477,6 +477,21 @@ elif command -v paccache >/dev/null; then
     fi
 fi
 
+# pkgfile tells the shell which package provides a missing command. Its file
+# list needs downloading once, then pkgfile-update.timer refreshes it daily.
+if command -v pkgfile >/dev/null; then
+    if systemctl is-enabled --quiet pkgfile-update.timer 2>/dev/null; then
+        ok "pkgfile-update.timer already enabled"
+    elif confirm "Enable pkgfile (shows which package provides a missing command)?"; then
+        if sudo systemctl enable --now pkgfile-update.timer && sudo pkgfile --update >/dev/null; then
+            ok "Enabled pkgfile-update.timer and downloaded its file list"
+        else
+            warn "Couldn't set up pkgfile"
+            problems+=("pkgfile not set up; run: sudo systemctl enable --now pkgfile-update.timer && sudo pkgfile --update")
+        fi
+    fi
+fi
+
 # Link the Plasma profile folder into konsave, then offer to apply it
 if is_stowed konsave; then
     profile_src="$DOTFILES_DIR/konsave/.config/konsave/profiles/plasma"

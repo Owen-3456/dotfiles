@@ -327,6 +327,21 @@ if is_stowed ssh; then
     fi
 fi
 
+# paccache.timer (from pacman-contrib) clears old package versions from
+# /var/cache/pacman weekly, keeping the last 3; it's installed but off by default
+if systemctl is-enabled --quiet paccache.timer 2>/dev/null; then
+    ok "paccache.timer already enabled"
+elif command -v paccache >/dev/null; then
+    if confirm "Enable weekly pacman cache cleanup (paccache.timer)?"; then
+        if sudo systemctl enable --now paccache.timer; then
+            ok "Enabled paccache.timer"
+        else
+            warn "Couldn't enable paccache.timer"
+            problems+=("paccache.timer not enabled; run: sudo systemctl enable --now paccache.timer")
+        fi
+    fi
+fi
+
 # Link the Plasma profile folder into konsave, then offer to apply it
 if is_stowed konsave; then
     profile_src="$DOTFILES_DIR/konsave/.config/konsave/profiles/plasma"

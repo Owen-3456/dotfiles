@@ -23,7 +23,7 @@ git clone https://github.com/Owen-3456/dotfiles.git ~/.dotfiles
 4. Installs `yay` and offers to remove any other AUR helper (paru, pikaur, ...)
 5. Installs everything in [`packages.txt`](packages.txt)
 6. Stows the packages you pick. If a file is already in the way, you can rename it to `*.old`, delete it, or skip that package
-7. Creates micro's backup folder, links the konsave Plasma profile (and offers to apply it), makes `~/.ssh` private (700), installs TPM for tmux, and sets zsh as your default shell
+7. Enables weekly pacman cache cleanup (`paccache.timer`), creates micro's backup folder, links the konsave Plasma profile (and offers to apply it), makes `~/.ssh` private (700), installs TPM for tmux, and sets zsh as your default shell
 
 Afterwards, log out and back in. Zinit installs its plugins on the first shell start. Then run `atuin login` (or `atuin register`) and `atuin sync`, and press `prefix + I` inside tmux to install its plugins.
 

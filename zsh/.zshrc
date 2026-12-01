@@ -298,32 +298,51 @@ _stop_spinner() {
 # =========================
 # Functions
 # =========================
-# Extract: unpack various archive formats into current directory
+# Extract: unpack archives into the current directory.
+# Single-file compressors keep the original (-k). Anything unrecognised falls
+# back to bsdtar (part of libarchive, which pacman depends on) and then 7z.
 extract() {
+    if (( $# == 0 )); then
+        echo "Usage: extract <archive> [archive ...]"
+        return 1
+    fi
+
+    local archive rc=0
     for archive in "$@"; do
-        if [[ -f "$archive" ]]; then
-            case "$archive" in
-            *.tar.bz2) tar xvjf "$archive" ;;
-            *.tar.gz) tar xvzf "$archive" ;;
-            *.tar.xz) tar xvJf "$archive" ;;
-            *.tar.zst) tar --zstd -xvf "$archive" ;;
-            *.bz2) bunzip2 "$archive" ;;
-            *.rar) unrar x "$archive" ;;
-            *.gz) gunzip "$archive" ;;
-            *.xz) unxz "$archive" ;;
-            *.zst) unzstd "$archive" ;;
-            *.tar) tar xvf "$archive" ;;
-            *.tbz2) tar xvjf "$archive" ;;
-            *.tgz) tar xvzf "$archive" ;;
-            *.zip) unzip "$archive" ;;
-            *.Z) uncompress "$archive" ;;
-            *.7z) 7z x "$archive" ;;
-            *) echo "don't know how to extract '$archive'..." ;;
-            esac
-        else
+        if [[ ! -f "$archive" ]]; then
             echo "'$archive' is not a valid file!"
+            rc=1
+            continue
         fi
+
+        # Match on the lowercased name so FILE.ZIP etc. work too
+        case "${archive:l}" in
+        *.tar|*.tar.gz|*.tgz|*.tar.bz2|*.tbz|*.tbz2|*.tar.xz|*.txz|*.tar.zst|*.tzst|*.tar.lz|*.tar.lzma|*.tar.lz4)
+            tar -xvf "$archive" ;;  # GNU tar detects the compression itself
+        *.gz)   gunzip -k "$archive" ;;
+        *.bz2)  bunzip2 -k "$archive" ;;
+        *.xz)   unxz -k "$archive" ;;
+        *.lzma) unlzma -k "$archive" ;;
+        *.zst)  unzstd "$archive" ;;
+        *.lz4)  unlz4 "$archive" ;;
+        *.z)    uncompress -c "$archive" > "${archive%.[Zz]}" ;;
+        *.zip|*.jar|*.apk|*.whl) unzip "$archive" ;;
+        *.rar)  unrar x "$archive" ;;
+        *.7z)   7z x "$archive" ;;
+        *.deb|*.iso|*.cpio|*.xar|*.cab) bsdtar -xvf "$archive" ;;
+        *)
+            if (( $+commands[bsdtar] )) && bsdtar -tf "$archive" &>/dev/null; then
+                bsdtar -xvf "$archive"
+            elif (( $+commands[7z] )); then
+                7z x "$archive"
+            else
+                echo "don't know how to extract '$archive'..."
+                false
+            fi
+            ;;
+        esac || rc=1
     done
+    return $rc
 }
 
 # Cpg: copy a file then cd into the destination if it's a directory

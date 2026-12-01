@@ -17,6 +17,7 @@ libnotify
 libreoffice-fresh
 lm_sensors
 micro
+mpv
 nmap
 pacman-contrib
 python

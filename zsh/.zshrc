@@ -960,19 +960,40 @@ sysinfo() {
 # Keybindings and init
 # =========================
 
-# Show custom keybindings
+# Custom keybindings shown by `keybinds`, as "key|description".
+# Keep in sync with the bindkey calls below (and the README table).
+_KEYBINDS=(
+    "Ctrl+f|Zoxide interactive (ji)"
+    "Alt+i|Install package (installpkg)"
+    "Ctrl+r|Atuin history search"
+    "Ctrl+t|Fuzzy file search"
+    "Ctrl+g|Fuzzy directory search"
+    "Alt+x|Fuzzy delete (fzfdel)"
+)
+
+# Show custom keybindings in a box sized to fit
 keybinds() {
+    local title="Custom Keybindings" entry line
+    local -a lines
+    for entry in "${_KEYBINDS[@]}"; do
+        lines+=("$(printf '%-10s %s' "${entry%%|*}" "${entry#*|}")")
+    done
+
+    local width=${#title}
+    for line in "${lines[@]}"; do
+        (( ${#line} > width )) && width=${#line}
+    done
+    width=$((width + 4))  # 2 spaces padding each side
+    local border=${(pl:$width::\u2500:)}
+
     echo ""
-    echo -e "${_CYAN}\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510${_RC}"
-    echo -e "${_CYAN}\u2502${_RC}${_YELLOW}  Custom Keybindings                                 ${_RC}${_CYAN}\u2502${_RC}"
-    echo -e "${_CYAN}\u251c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524${_RC}"
-    echo -e "${_CYAN}\u2502${_RC}${_GREEN}  Ctrl+f     Zoxide interactive (ji)                 ${_RC}${_CYAN}\u2502${_RC}"
-    echo -e "${_CYAN}\u2502${_RC}${_GREEN}  Alt+i      Install package (installpkg)            ${_RC}${_CYAN}\u2502${_RC}"
-    echo -e "${_CYAN}\u2502${_RC}${_GREEN}  Ctrl+r     Atuin history search                    ${_RC}${_CYAN}\u2502${_RC}"
-    echo -e "${_CYAN}\u2502${_RC}${_GREEN}  Ctrl+t     Fuzzy file search                       ${_RC}${_CYAN}\u2502${_RC}"
-    echo -e "${_CYAN}\u2502${_RC}${_GREEN}  Ctrl+g     Fuzzy directory search                  ${_RC}${_CYAN}\u2502${_RC}"
-    echo -e "${_CYAN}\u2502${_RC}${_GREEN}  Alt+x      Fuzzy delete (fzfdel)                   ${_RC}${_CYAN}\u2502${_RC}"
-    echo -e "${_CYAN}\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518${_RC}"
+    echo -e "${_CYAN}\u250c${border}\u2510${_RC}"
+    printf "${_CYAN}\u2502${_RC}${_YELLOW}  %-*s${_RC}${_CYAN}\u2502${_RC}\n" $((width - 2)) "$title"
+    echo -e "${_CYAN}\u251c${border}\u2524${_RC}"
+    for line in "${lines[@]}"; do
+        printf "${_CYAN}\u2502${_RC}${_GREEN}  %-*s${_RC}${_CYAN}\u2502${_RC}\n" $((width - 2)) "$line"
+    done
+    echo -e "${_CYAN}\u2514${border}\u2518${_RC}"
     echo ""
 }
 

@@ -18,6 +18,8 @@ libreoffice-fresh
 lm_sensors
 micro
 mpv
+mpv-thumbfast-git
+mpv-uosc
 nmap
 noto-fonts
 openssh

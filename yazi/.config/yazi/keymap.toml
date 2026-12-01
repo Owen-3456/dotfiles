@@ -1,0 +1,10 @@
+# Extra yazi shortcuts (yazi's defaults all still apply: g h home, g c
+# ~/.config, g d ~/Downloads, g t trash, g Space to type a path)
+
+[mgr]
+prepend_keymap = [
+	{ on = [ "g", "m" ], run = "cd /mnt/data/media/movies", desc = "Go to movies" },
+	{ on = [ "g", "v" ], run = "cd /mnt/data/media/tv",     desc = "Go to TV" },
+	{ on = [ "g", "s" ], run = "cd /mnt",                   desc = "Go to network shares" },
+	{ on = [ "g", "." ], run = "cd ~/.dotfiles",            desc = "Go to dotfiles" },
+]

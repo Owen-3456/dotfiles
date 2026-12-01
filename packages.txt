@@ -18,6 +18,7 @@ libreoffice-fresh
 lm_sensors
 micro
 mpv
+mpv-mpris
 mpv-thumbfast-git
 mpv-uosc
 nmap

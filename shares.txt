@@ -1,0 +1,8 @@
+# SMB shares mounted by install.sh, via the Tailscale address of the home
+# server (edoras), so they work from anywhere. One per line:
+#   <share>                      <mount point>
+# Login details live in /etc/samba/credentials on each machine (never in git).
+//100.85.9.75/owen-share   /mnt/owen-share
+//100.85.9.75/appdata      /mnt/appdata
+//100.85.9.75/public       /mnt/public
+//100.85.9.75/data         /mnt/data

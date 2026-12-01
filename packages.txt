@@ -3,6 +3,7 @@ alacritty
 atuin
 bat
 btop
+cifs-utils
 eza
 fastfetch
 fd
@@ -25,6 +26,7 @@ python
 ripgrep
 starship
 stow
+tailscale
 tealdeer
 tmux
 trash-cli

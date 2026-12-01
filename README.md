@@ -23,7 +23,8 @@ git clone https://github.com/Owen-3456/dotfiles.git ~/.dotfiles
 4. Installs `yay` and offers to remove any other AUR helper (paru, pikaur, ...)
 5. Installs everything in [`packages.txt`](packages.txt)
 6. Stows the packages you pick. If a file is already in the way, you can rename it to `*.old`, delete it, or skip that package
-7. Enables weekly pacman cache cleanup (`paccache.timer`), creates micro's backup folder, links the konsave Plasma profile (and offers to apply it), makes `~/.ssh` private (700), installs TPM for tmux, and sets zsh as your default shell
+7. Sets up the network shares in [`shares.txt`](shares.txt) (see [Network shares](#network-shares))
+8. Enables weekly pacman cache cleanup (`paccache.timer`), creates micro's backup folder, links the konsave Plasma profile (and offers to apply it), makes `~/.ssh` private (700), installs TPM for tmux, and sets zsh as your default shell
 
 Afterwards, log out and back in. Zinit installs its plugins on the first shell start. Then run `atuin login` (or `atuin register`) and `atuin sync`, and press `prefix + I` inside tmux to install its plugins.
 
@@ -131,6 +132,18 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 
 ---
 
+## Network shares
+
+The SMB shares in [`shares.txt`](shares.txt) are mounted from the home server's Tailscale address, so they work from anywhere. `install.sh`:
+
+- Enables `tailscaled` and offers to run `tailscale up` if this machine isn't logged in yet
+- Creates `/etc/samba/credentials` (readable by root only) by asking for the SMB username and password, if it doesn't exist. Login details never go in the repo
+- Writes the shares into `/etc/fstab` between `# BEGIN dotfiles shares` and `# END dotfiles shares`. Only that block is ever replaced, so the machine's own disks are left alone. Lines for the same mount points that were added by hand are taken over. The old `fstab` is backed up and the new one is checked with `findmnt --verify` first
+
+Shares mount the first time something opens them (not at boot), unmount after 10 idle minutes, and give up after 10 seconds instead of hanging when the server can't be reached. To add or remove a share, edit `shares.txt` and re-run `install.sh`.
+
+---
+
 ## Repository structure
 
 ```text
@@ -138,6 +151,7 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 ├── .github/        # CI: shellcheck, zsh/tmux/ssh/config file checks, stow dry run
 ├── install.sh      # Setup script
 ├── packages.txt    # Packages installed by install.sh
+├── shares.txt      # SMB shares mounted by install.sh
 ├── alacritty/      # Terminal emulator
 ├── atuin/          # Shell history sync
 ├── bat/            # cat replacement

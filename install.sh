@@ -315,6 +315,128 @@ done < <(find "$HOME" -maxdepth 1 -xtype l -print0; find "$HOME/.config" -maxdep
 is_stowed() { [[ " ${stowed[*]} " == *" $1 "* ]]; }
 
 # =========================
+# Network shares
+# =========================
+# SMB shares from shares.txt, mounted over Tailscale. They live in a marked
+# block in /etc/fstab, so re-running only ever replaces that block.
+SHARES_FILE="$DOTFILES_DIR/shares.txt"
+SHARES_CREDS=/etc/samba/credentials
+SHARES_BEGIN="# BEGIN dotfiles shares (managed by ~/.dotfiles/install.sh, see shares.txt)"
+SHARES_END="# END dotfiles shares"
+# Mount on first access (not at boot), unmount after 10 idle minutes, give up
+# after 10s instead of hanging, and wait for Tailscale
+SHARES_OPTS="_netdev,nofail,x-systemd.automount,x-systemd.idle-timeout=10min,x-systemd.mount-timeout=10s,x-systemd.after=tailscaled.service"
+
+# Print shares.txt entries as "<share> <mount point>", skipping comments
+read_shares() {
+    sed -e 's/#.*//' "$SHARES_FILE" | awk 'NF == 2 { print $1, $2 }'
+}
+
+# Print fstab ($1) with the managed block (re)built from shares.txt. Removes
+# any old block, plus unmanaged lines for the same mount points (so shares
+# added by hand get taken over), and drops trailing blank lines before the block.
+build_fstab() {
+    local fstab=$1 user group share mnt
+    user=$CURRENT_USER
+    group=$(id -gn "$CURRENT_USER")
+    awk -v mounts="$(read_shares | awk '{ print $2 }')" -v begin="$SHARES_BEGIN" -v end="$SHARES_END" '
+        BEGIN { n = split(mounts, m, "\n"); for (i = 1; i <= n; i++) managed[m[i]] = 1 }
+        $0 == begin { skip = 1; next }
+        $0 == end   { skip = 0; next }
+        skip { next }
+        $1 !~ /^#/ && ($2 in managed) { next }
+        /^[[:space:]]*$/ { blank++; next }
+        { while (blank > 0) { print ""; blank-- } print }
+    ' "$fstab"
+    printf '\n%s\n' "$SHARES_BEGIN"
+    while read -r share mnt; do
+        printf '%s %s cifs credentials=%s,uid=%s,gid=%s,iocharset=utf8,%s 0 0\n' \
+            "$share" "$mnt" "$SHARES_CREDS" "$user" "$group" "$SHARES_OPTS"
+    done < <(read_shares)
+    printf '%s\n' "$SHARES_END"
+}
+
+setup_shares() {
+    local -a shares
+    mapfile -t shares < <(read_shares)
+    info "${#shares[@]} shares in shares.txt:"
+    list "${shares[@]%% *}"
+    confirm "Set up these network shares?" || { info "Skipped network shares"; return 0; }
+
+    # Tailscale: the share addresses are Tailscale IPs
+    if ! command -v tailscale >/dev/null; then
+        warn "tailscale isn't installed, skipping network shares"
+        problems+=("Network shares not set up: tailscale isn't installed")
+        return 0
+    fi
+    systemctl is-enabled --quiet tailscaled 2>/dev/null || sudo systemctl enable --now tailscaled
+    if tailscale status >/dev/null 2>&1; then
+        ok "Tailscale is connected"
+    elif confirm "Tailscale isn't logged in. Log in now? (opens a login link)"; then
+        sudo tailscale up || { warn "Tailscale login failed"; problems+=("Tailscale not logged in; run: sudo tailscale up"); }
+    else
+        problems+=("Tailscale not logged in, so the shares won't mount until you run: sudo tailscale up")
+    fi
+
+    # Credentials stay on this machine, readable by root only
+    if sudo test -f "$SHARES_CREDS"; then
+        ok "Using existing $SHARES_CREDS"
+    else
+        local smb_user smb_pass
+        smb_user=$(ask "SMB username:") || exit 1
+        read -r -s -p "$(printf '    \033[1;35m?\033[0m SMB password: ')" smb_pass </dev/tty || die "No input. Aborting."
+        echo
+        sudo install -d -m 755 "${SHARES_CREDS%/*}"
+        sudo install -m 600 /dev/null "$SHARES_CREDS"
+        # printf is a builtin, so the password never appears in a process list
+        printf 'username=%s\npassword=%s\n' "$smb_user" "$smb_pass" | sudo tee "$SHARES_CREDS" >/dev/null
+        unset smb_pass
+        ok "Saved $SHARES_CREDS (root only)"
+    fi
+
+    # Rebuild the managed fstab block, check it, and only install if it changed
+    local new
+    new=$(mktemp)
+    build_fstab /etc/fstab >"$new"
+    if cmp -s "$new" /etc/fstab; then
+        ok "/etc/fstab shares already up to date"
+    else
+        diff /etc/fstab "$new" | sed -E 's/(credentials=)[^,]*/\1.../' | sed 's/^/        /' || true
+        if ! findmnt --verify --tab-file "$new" >/dev/null 2>&1; then
+            warn "The new /etc/fstab didn't pass findmnt --verify; leaving it unchanged"
+            findmnt --verify --tab-file "$new" >&2 || true
+            problems+=("Network shares: generated fstab was invalid, nothing changed")
+            rm -f "$new"
+            return 0
+        fi
+        local backup
+        backup="/etc/fstab.bak-$(date +%Y%m%d-%H%M%S)"
+        sudo cp -a /etc/fstab "$backup"
+        sudo install -m 644 "$new" /etc/fstab
+        ok "Updated /etc/fstab (backup: $backup)"
+        # Unmount shares so they remount with the new settings on next access
+        local share mnt
+        while read -r share mnt; do
+            if mountpoint -q "$mnt"; then
+                sudo umount "$mnt" 2>/dev/null || warn "$mnt is busy; it'll use the new settings after a reboot"
+            fi
+        done < <(read_shares)
+    fi
+    rm -f "$new"
+
+    local share mnt
+    while read -r share mnt; do sudo mkdir -p "$mnt"; done < <(read_shares)
+    sudo systemctl daemon-reload
+    sudo systemctl restart remote-fs.target
+    ok "Shares mount on first access"
+}
+
+if [[ -s "$SHARES_FILE" ]] && read_shares | grep -q .; then
+    step "Network shares"
+    setup_shares
+fi
+
+# =========================
 # Extras
 # =========================
 step "Finishing up"

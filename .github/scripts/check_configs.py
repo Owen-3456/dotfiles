@@ -3,6 +3,7 @@
 
 - Every tracked .json / .jsonc / .toml / .yaml file parses
 - packages.txt is sorted, with no duplicates, blank lines or stray whitespace
+- shares.txt lines are "//server/share /mount/point", with no repeated mount points
 - The README's "Repository structure" tree lists exactly the stow packages
 """
 
@@ -101,6 +102,31 @@ def check_packages() -> None:
         print(f"  ok   {len(pkgs)} packages, sorted, no duplicates")
 
 
+def check_shares() -> None:
+    print("shares.txt:")
+    before = len(errors)
+    mounts: list[str] = []
+    for n, raw in enumerate((ROOT / "shares.txt").read_text(encoding="utf-8").splitlines(), 1):
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        fields = line.split()
+        if len(fields) != 2:
+            error(f"shares.txt:{n}: expected '<//server/share> <mount point>', got {line!r}")
+            continue
+        share, mnt = fields
+        if not re.fullmatch(r"//[^/\s]+/[^\s]+", share):
+            error(f"shares.txt:{n}: share {share!r} should look like //server/name")
+        if not mnt.startswith("/") or mnt == "/":
+            error(f"shares.txt:{n}: mount point {mnt!r} should be an absolute path like /mnt/name")
+        mounts.append(mnt)
+    dupes = sorted({m for m in mounts if mounts.count(m) > 1})
+    if dupes:
+        error(f"shares.txt: mount point used more than once: {', '.join(dupes)}")
+    if len(errors) == before:
+        print(f"  ok   {len(mounts)} shares")
+
+
 def check_readme_tree() -> None:
     print("README structure:")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -117,6 +143,7 @@ def check_readme_tree() -> None:
 
 check_config_files()
 check_packages()
+check_shares()
 check_readme_tree()
 
 if errors:

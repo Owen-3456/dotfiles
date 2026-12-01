@@ -5,6 +5,8 @@
 - packages.txt is sorted, with no duplicates, blank lines or stray whitespace
 - shares.txt lines are "//server/share /mount/point", with no repeated mount points
 - The README's "Repository structure" tree lists exactly the stow packages
+- The `keybinds` list in .zshrc, the README keybinding table and the custom
+  bindkey calls all name the same keys
 """
 
 import json
@@ -127,6 +129,39 @@ def check_shares() -> None:
         print(f"  ok   {len(mounts)} shares")
 
 
+def check_keybinds() -> None:
+    print("Keybindings:")
+    before = len(errors)
+    zshrc = (ROOT / "zsh/.zshrc").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    block = re.search(r"^_KEYBINDS=\((.*?)^\)", zshrc, re.S | re.M)
+    if not block:
+        error("zsh/.zshrc: _KEYBINDS list not found")
+        return
+    listed = set(re.findall(r'"([^"|]+)\|', block.group(1)))
+
+    section = re.search(r"^### Keybindings\n(.*?)^(?:---|#)", readme, re.S | re.M)
+    if not section:
+        error("README.md: '### Keybindings' table not found")
+        return
+    documented = set(re.findall(r"^\| \*\*([^*]+)\*\* +\|", section.group(1), re.M))
+
+    # Custom widgets bound in .zshrc: bindkey '^f' __widget / '^[i' __widget
+    bound = set()
+    for prefix, key in re.findall(r"bindkey '(\^\[?|\^)([a-z])' +__\w+", zshrc):
+        bound.add(("Alt+" if prefix == "^[" else "Ctrl+") + key)
+
+    for key in sorted(listed - documented):
+        error(f"README.md: {key} is in the keybinds list but not the README table")
+    for key in sorted(documented - listed):
+        error(f"zsh/.zshrc: {key} is in the README table but not the keybinds list")
+    for key in sorted(bound - listed):
+        error(f"zsh/.zshrc: {key} is bound with bindkey but missing from the keybinds list")
+    if len(errors) == before:
+        print(f"  ok   {len(listed)} keys, README and .zshrc agree")
+
+
 def check_readme_tree() -> None:
     print("README structure:")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -145,6 +180,7 @@ check_config_files()
 check_packages()
 check_shares()
 check_readme_tree()
+check_keybinds()
 
 if errors:
     print(f"\n{len(errors)} problem(s) found")

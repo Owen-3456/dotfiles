@@ -148,7 +148,7 @@ Shares mount the first time something opens them (not at boot), unmount after 10
 
 ```text
 ~/.dotfiles/
-├── .github/        # CI: shellcheck, zsh/tmux/ssh/config file checks, stow dry run
+├── .github/        # CI: shellcheck, zsh/tmux/ssh/config checks, keybinding sync, stow dry run
 ├── install.sh      # Setup script
 ├── packages.txt    # Packages installed by install.sh
 ├── shares.txt      # SMB shares mounted by install.sh

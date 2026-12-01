@@ -36,6 +36,12 @@ args = []
 [scrolling]
 history = 10000
 
+# Ctrl+Shift+Enter: new window, starting in the current shell's folder
+[keyboard]
+bindings = [
+    { key = "Enter", mods = "Control|Shift", action = "SpawnNewInstance" },
+]
+
 # Same palette as the Starship prompt: mid-brightness, distinct hues
 [colors.primary]
 background = "#1a1a1a"

@@ -438,47 +438,74 @@ hb() {
     fi
 }
 
-# Serve: start a temporary HTTP server in current directory
+# Serve: start a temporary HTTP server in the current directory. When the ufw
+# firewall is on, asks whether to let other devices in (Tailscale only by
+# default) and closes the port again when the server stops, even on Ctrl+C.
 serve() {
-    local port="${1:-8000}"
-    local ip
+    local port="${1:-8000}" lan_ip ts_ip fw rule
+    local -a fw_rules
 
-    # Get local IP address
     if (( $+commands[ip] )); then
-        ip=$(ip -4 route get 1 2>/dev/null | awk '{print $7; exit}')
+        lan_ip=$(ip -4 route get 1 2>/dev/null | awk '{print $7; exit}')
     elif (( $+commands[hostname] )); then
-        ip=$(hostname -I 2>/dev/null | awk '{print $1}')
+        lan_ip=$(hostname -I 2>/dev/null | awk '{print $1}')
     fi
-    ip="${ip:-localhost}"
+    (( $+commands[tailscale] )) && ts_ip=$(tailscale ip -4 2>/dev/null | head -1)
 
-    local url="http://${ip}:${port}"
+    # Which addresses other devices can actually reach
+    local lan_open=1 ts_open=1
+    if systemctl is-active --quiet ufw 2>/dev/null; then
+        lan_open=0 ts_open=0
+        echo "The firewall (ufw) blocks other devices from reaching port $port."
+        read "fw?Allow it while the server runs? [t]ailscale only (default) / [a]ll networks / [n]o: "
+        case "$fw" in
+        a|A) fw_rules=("$port/tcp") ;;
+        n|N) ;;
+        *)
+            if [[ -n "$ts_ip" ]]; then
+                fw_rules=("in on tailscale0 to any port $port proto tcp")
+            else
+                echo "Tailscale isn't connected, so the port stays closed."
+            fi
+            ;;
+        esac
+        for rule in "${fw_rules[@]}"; do
+            if sudo ufw allow ${=rule} >/dev/null; then
+                [[ "$rule" == in\ on\ tailscale0* ]] && ts_open=1 || { lan_open=1; ts_open=1; }
+            else
+                echo "Couldn't open the port in ufw."
+                fw_rules=()
+            fi
+        done
+    fi
 
-    local line_local="  Local:   http://localhost:${port}"
-    local line_network="  Network: ${url}"
-    local line_dir="  Dir:     $(pwd)"
-    local title="  HTTP Server"
+    local -a lines=("  Local:     http://localhost:${port}")
+    (( lan_open )) && [[ -n "$lan_ip" ]] && lines+=("  Network:   http://${lan_ip}:${port}")
+    (( ts_open )) && [[ -n "$ts_ip" ]] && lines+=("  Tailscale: http://${ts_ip}:${port}")
+    lines+=("  Dir:       $(pwd)")
+    local title="  HTTP Server" line
 
-    # Find longest line to size the box
+    # Size the box to the longest line
     local max_len=${#title}
-    for line in "$line_local" "$line_network" "$line_dir"; do
-        [[ ${#line} -gt $max_len ]] && max_len=${#line}
+    for line in "${lines[@]}"; do
+        (( ${#line} > max_len )) && max_len=${#line}
     done
-    max_len=$((max_len + 2)) # padding
-
+    max_len=$((max_len + 2))
     local border=$(printf '%.0s─' {1..$max_len})
     echo ""
     printf '┌%s┐\n' "$border"
     printf '│%-*s│\n' "$max_len" "$title"
     printf '├%s┤\n' "$border"
-    printf '│%-*s│\n' "$max_len" "$line_local"
-    printf '│%-*s│\n' "$max_len" "$line_network"
-    printf '│%-*s│\n' "$max_len" "$line_dir"
+    for line in "${lines[@]}"; do printf '│%-*s│\n' "$max_len" "$line"; done
     printf '└%s┘\n' "$border"
 
-    # Copy URL to clipboard if xclip is available
+    # Copy the most useful reachable link: Tailscale if that's all that's open
+    local url="http://localhost:${port}"
+    (( lan_open )) && [[ -n "$lan_ip" ]] && url="http://${lan_ip}:${port}"
+    (( ts_open && ! lan_open )) && [[ -n "$ts_ip" ]] && url="http://${ts_ip}:${port}"
     if (( $+commands[xclip] )); then
         echo -n "$url" | xclip -selection clipboard
-        echo "Copied link to clipboard"
+        echo "Copied $url to clipboard"
     fi
 
     echo ""
@@ -487,17 +514,23 @@ serve() {
     echo "Logs:"
     echo ""
 
-    # Start server (try python3, then python, then php)
-    if (( $+commands[python3] )); then
-        python3 -m http.server "$port"
-    elif (( $+commands[python] )); then
-        python -m SimpleHTTPServer "$port"
-    elif (( $+commands[php] )); then
-        php -S "0.0.0.0:${port}"
-    else
-        echo "Error: No suitable HTTP server found (python3, python, or php required)"
-        return 1
-    fi
+    # Start the server (python3, then python, then php); always close the port after
+    {
+        if (( $+commands[python3] )); then
+            python3 -m http.server "$port"
+        elif (( $+commands[python] )); then
+            python -m SimpleHTTPServer "$port"
+        elif (( $+commands[php] )); then
+            php -S "0.0.0.0:${port}"
+        else
+            echo "Error: No suitable HTTP server found (python3, python, or php required)"
+            return 1
+        fi
+    } always {
+        for rule in "${fw_rules[@]}"; do
+            sudo ufw delete allow ${=rule} >/dev/null && echo "Closed port $port in the firewall"
+        done
+    }
 }
 
 # Installpkg: pick packages with fzf, then install them directly.

@@ -76,29 +76,29 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 
 ### Functions
 
-| Function          | Description                                                                                              |
-| ----------------- | -------------------------------------------------------------------------------------------------------- |
-| `installpkg`      | `fzf` picker over repos + AUR, installs the selection (**Alt+i**)                                        |
-| `removepkg`       | `fzf` picker over installed packages, removed with unneeded deps; preview shows reverse deps             |
-| `updatepkg`       | Browse pending repo + AUR updates in `fzf`, then run a full `yay -Syu`                                   |
-| `fzfkill`         | `fzf` process picker sorted by CPU, with signal choice                                                   |
-| `fzfdel`          | `fzf` file picker with eza / bat previews, moves selection to trash (**Alt+x**)                          |
-| `extract <file>`  | Universal archive extractor (tar.*, zip, rar, 7z, gz, xz, zst, iso, deb, ...), falls back to bsdtar / 7z |
-| `topdf`           | Convert `.docx` / `.pptx` in the current directory to PDF, then trash the originals                      |
-| `serve [port]`    | HTTP server in the current directory (python3, python, or php)                                           |
-| `whatsmyip`       | Show internal and external IP addresses                                                                  |
-| `weather [city]`  | Terminal weather forecast via `wttr.in`                                                                  |
-| `hb <file>`       | Upload a file to Hastebin and copy the URL (plain HTTP)                                                  |
-| `openremote`      | Open the current repo's `origin` URL in the browser                                                      |
-| `portscan <host>` | Full TCP port scan via `nmap`                                                                            |
-| `linutil`         | Run Chris Titus' Linux utility script (asks first)                                                       |
-| `mkcd <dir>`      | Create a directory and `cd` into it                                                                      |
-| `y [dir]`         | Open the `yazi` file manager; quitting with `q` leaves the shell in its folder (`Q` doesn't)             |
-| `plasma-save`     | Save the KDE Plasma desktop into the konsave profile in this repo, then show which settings changed      |
-| `cpg` / `mvg`     | Copy / move a file, then `cd` into the destination if it's a dir                                         |
-| `up <n>`          | Go up N directory levels                                                                                 |
-| `gl` / `gs`       | Pretty git log (graph, all branches) / short git status                                                  |
-| `keybinds`        | Print the custom keybinding table below                                                                  |
+| Function          | Description                                                                                                                                                          |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `installpkg`      | `fzf` picker over repos + AUR, installs the selection (**Alt+i**)                                                                                                    |
+| `removepkg`       | `fzf` picker over installed packages, removed with unneeded deps; preview shows reverse deps                                                                         |
+| `updatepkg`       | Browse pending repo + AUR updates in `fzf`, then run a full `yay -Syu`                                                                                               |
+| `fzfkill`         | `fzf` process picker sorted by CPU, with signal choice                                                                                                               |
+| `fzfdel`          | `fzf` file picker with eza / bat previews, moves selection to trash (**Alt+x**)                                                                                      |
+| `extract <file>`  | Universal archive extractor (tar.*, zip, rar, 7z, gz, xz, zst, iso, deb, ...), falls back to bsdtar / 7z                                                             |
+| `topdf`           | Convert `.docx` / `.pptx` in the current directory to PDF, then trash the originals                                                                                  |
+| `serve [port]`    | HTTP server in the current directory. With the firewall on, asks whether to let other devices in (Tailscale only by default) and closes the port again when it stops |
+| `whatsmyip`       | Show internal and external IP addresses                                                                                                                              |
+| `weather [city]`  | Terminal weather forecast via `wttr.in`                                                                                                                              |
+| `hb <file>`       | Upload a file to Hastebin and copy the URL (plain HTTP)                                                                                                              |
+| `openremote`      | Open the current repo's `origin` URL in the browser                                                                                                                  |
+| `portscan <host>` | Full TCP port scan via `nmap`                                                                                                                                        |
+| `linutil`         | Run Chris Titus' Linux utility script (asks first)                                                                                                                   |
+| `mkcd <dir>`      | Create a directory and `cd` into it                                                                                                                                  |
+| `y [dir]`         | Open the `yazi` file manager; quitting with `q` leaves the shell in its folder (`Q` doesn't)                                                                         |
+| `plasma-save`     | Save the KDE Plasma desktop into the konsave profile in this repo, then show which settings changed                                                                  |
+| `cpg` / `mvg`     | Copy / move a file, then `cd` into the destination if it's a dir                                                                                                     |
+| `up <n>`          | Go up N directory levels                                                                                                                                             |
+| `gl` / `gs`       | Pretty git log (graph, all branches) / short git status                                                                                                              |
+| `keybinds`        | Print the custom keybinding table below                                                                                                                              |
 
 ### Keybindings
 

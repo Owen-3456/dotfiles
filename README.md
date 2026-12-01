@@ -41,7 +41,7 @@ stow --no-folding -d ~/.dotfiles -t ~ <package>
 `zsh/.zshrc` is the core of this setup.
 
 - **Shell**: typing a command that isn't installed says which package provides it (`pkgfile`); case-insensitive completion with menu select (custom functions complete too: `extract` offers only archives, `y` and `mkcd` folders, `serve` common ports), `**` recursive globbing, spelling correction, flow control disabled (`stty -ixon`).
-- **History**: [Atuin](https://atuin.sh/) is the single source of truth. Zsh keeps only a 10,000-entry in-memory buffer (for autosuggestions) and writes no `.zsh_history`. Commands starting with a space aren't recorded.
+- **History**: [Atuin](https://atuin.sh/) is the single source of truth. Zsh keeps only a 10,000-entry in-memory buffer (for autosuggestions) and writes no `.zsh_history`. Commands starting with a space aren't recorded, and neither are commands containing passwords or tokens (see Atuin below).
 - **fzf**: every picker opens top-down with a border and inline counts. When `fd` is installed it lists files for Ctrl+t / Alt+c (hidden files included, `.git` excluded), and both show previews.
 - **Environment**: `EDITOR=micro` (and `nano` is aliased to it), `VISUAL=code -w`, XDG base directories. PATH adds `~/.local/bin`, `~/.cargo/bin` and the Flatpak export dirs.
 
@@ -115,7 +115,7 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 
 ## Other configs
 
-- **Atuin** (`atuin/.config/atuin/config.toml`): syncs to a self-hosted server (edoras, over Tailscale at `http://100.85.9.75:8899`) every 5 minutes through a background daemon that starts itself, compact inline search UI, Enter runs the selected command (Tab to edit it first), and the up arrow only cycles through commands run in the current directory.
+- **Atuin** (`atuin/.config/atuin/config.toml`): syncs to a self-hosted server (edoras, over Tailscale at `http://100.85.9.75:8899`) every 5 minutes through a background daemon that starts itself, compact inline search UI, Enter runs the selected command (Tab to edit it first), and the up arrow only cycles through commands run in the current directory. A `history_filter` keeps commands with inline passwords, tokens or API keys (`curl -u user:pass`, `API_KEY=...`, `https://user:pass@host`, ...) out of the history entirely, on top of Atuin's built-in secrets filter.
 - **Starship** (`starship/.config/starship.toml`): plain single-line prompt in mid-brightness contrasting colours, with extra context pushed to the right edge. Left: `user@host:` (󰣀 over SSH, red user as root), path with the repo root in bold, git branch / state / status / `+-` line counts, Python venv, a sudo-cached icon and a `❯` that turns red on failure. Right: exit code, duration of commands over 2s, background jobs, language versions (inside projects only), Docker/Kubernetes context, RAM and battery warnings, and the time.
 - **Yazi** (`yazi/.config/yazi/yazi.toml`): terminal file manager, opened with `y`. Folders first, natural sort (file2 before file10), sizes on the right, hidden files shown (`.` toggles them). Files open in `$EDITOR` (micro).
 - **Yay** (`yay/.config/yay/config.json`): only the settings that differ from yay's defaults. No clean-build or diff menus when installing from the AUR, build files and build-only dependencies removed afterwards, and sudo kept alive during long builds. Note that `yay --save` rewrites this file with every setting.

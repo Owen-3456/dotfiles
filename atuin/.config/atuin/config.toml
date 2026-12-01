@@ -11,6 +11,19 @@ inline_height = 20
 # (Ctrl+r still searches everything)
 filter_mode_shell_up_key_binding = "directory"
 
+# Never save (or sync) commands containing passwords or tokens. Atuin's own
+# secrets_filter (on by default) only knows specific key formats (AWS, GitHub,
+# Slack...); these catch inline passwords too.
+history_filter = [
+    '-U\s*\S+%\S+',                                         # smbclient -U user%password
+    '\s(-u|--user)[ =]?[^\s:]+:\S+',                        # curl -u user:password
+    '\bmysql(dump)?\b.*\s-p\S+',                            # mysql -pPASSWORD
+    '\bsshpass\b',                                          # sshpass -p password
+    '(?i)--?pass(word)?[ =]\S+',                            # --password hunter2
+    '(?i)\b\w*(passw(or)?d|secret|token|api_?key)\w*=\S+',  # API_KEY=..., password=...
+    '://[^\s/:@]+:[^\s/@]+@',                               # https://user:password@host
+]
+
 # Background daemon: syncs every 5 minutes instead of only after commands.
 # autostart launches it from the shell when needed, so no systemd unit is required.
 [daemon]

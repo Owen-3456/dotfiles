@@ -72,7 +72,7 @@ Each replacement only applies if the tool is installed.
 | `rm`   | `trash -v` (recoverable)       |
 | `cd`   | `j` (zoxide, frecency-based)   |
 
-Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), `copy` (xclip), `openports` (`ss -tulnp`), `checkcommand` (`whence -w`), `myip` (`whatsmyip`), `reboot`, and the `ls` variants `ll`, `la`, `lt`, `lk`, `lx`, `lr`, `lw`, `lf`, `ldir`, `ltree`.
+Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), `copy` (xclip), `openports` (`ss -tulnp`), `checkcommand` (`whence -w`), `myip` (`whatsmyip`), `reboot` (`systemctl reboot`, no sudo needed), and the `ls` variants `ll`, `la`, `lt`, `lk`, `lx`, `lr`, `lw`, `lf`, `ldir`, `ltree`.
 
 ### Functions
 

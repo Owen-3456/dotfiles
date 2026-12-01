@@ -1,0 +1,33 @@
+[DetailsMode]
+PreviewSize=80
+
+[ExtractDialog]
+1646x1029 screen: Height=540
+1646x1029 screen: Width=1097
+DirHistory[$e]=$HOME/Downloads/
+
+[General]
+ConfirmClosingMultipleTabs=false
+FilterBar=true
+OpenExternallyCalledFolderInNewTab=true
+OpenNewTabAfterLastTab=true
+RememberOpenedTabs=false
+ShowFullPathInTitlebar=true
+Version=202
+ViewPropsTimestamp=2026,4,29,22,6,4.399
+
+[KFileDialog Settings]
+Places Icons Auto-resize=false
+Places Icons Static Size=22
+
+[MainWindow]
+MenuBar=Disabled
+
+[Notification Messages]
+warnAboutRisksBeforeActingAsAdmin=false
+
+[PreviewSettings]
+Plugins=ffmpegthumbnailer,appimagethumbnail,audiothumbnail,glycin-heif,blenderthumbnail,comicbookthumbnail,cursorthumbnail,djvuthumbnail,ebookthumbnail,exrthumbnail,directorythumbnail,fontthumbnail,imagethumbnail,glycin-image-rs,jpegthumbnail,glycin-jxl,kraorathumbnail,windowsexethumbnail,windowsimagethumbnail,gsf-office,mobithumbnail,opendocumentthumbnail,gsthumbnail,rawthumbnail,glycin-svg,svgthumbnail,ffmpegthumbs
+
+[VersionControl]
+enabledPlugins=Git

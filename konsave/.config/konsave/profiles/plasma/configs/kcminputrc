@@ -1,0 +1,6 @@
+[Libinput][1267][12737][ASUE120C:00 04F3:31C1 Mouse]
+NaturalScroll=false
+
+[Libinput][1267][12737][ASUE120C:00 04F3:31C1 Touchpad]
+Enabled=true
+NaturalScroll=true

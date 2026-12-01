@@ -23,7 +23,7 @@ git clone https://github.com/Owen-3456/dotfiles.git ~/.dotfiles
 4. Installs `yay` and offers to remove any other AUR helper (paru, pikaur, ...)
 5. Installs everything in [`packages.txt`](packages.txt)
 6. Stows the packages you pick. If a file is already in the way, you can rename it to `*.old`, delete it, or skip that package
-7. Creates `~/.nano/backups`, installs TPM for tmux, and sets zsh as your default shell
+7. Creates `~/.nano/backups`, makes `~/.ssh` private (700), installs TPM for tmux, and sets zsh as your default shell
 
 Afterwards, log out and back in. Zinit installs its plugins on the first shell start. Then run `atuin login` (or `atuin register`) and `atuin sync`, and press `prefix + I` inside tmux to install its plugins.
 
@@ -119,6 +119,7 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 - **Tmux** (`tmux/.tmux.conf`): dark minimal theme with a centred window list. Mouse support, windows and panes numbered from 1, 50,000-line scrollback, `prefix + r` reloads. Plugins via [TPM](https://github.com/tmux-plugins/tpm): `tmux-sensible`, `tmux-resurrect` + `tmux-continuum` (sessions saved and auto-restored) and `tmux-yank`.
 - **Nano** (`nano/.nanorc`): syntax highlighting, 4-space soft tabs, auto-indent, line numbers, soft wrap, mouse support, spell check with `aspell`, backups in `~/.nano/backups`. Keys are remapped to common defaults: **Ctrl+S** save, **Ctrl+Q** quit, **Ctrl+C** / **Ctrl+X** / **Ctrl+V** copy / cut / paste, **Ctrl+Z** / **Ctrl+Y** undo / redo, **Ctrl+F** find, **Ctrl+H** replace, **Ctrl+G** go to line.
 - **Fastfetch** (`fastfetch/.config/fastfetch/config.jsonc`): boxed layout covering hardware, OS, software and uptime, plus an "OS Age" field from the root filesystem's creation date.
+- **SSH** (`ssh/.ssh/config`): client defaults only, no hosts or keys. Keepalives, connection reuse (`ControlMaster`, 10 min persist), `accept-new` host keys, hashed `known_hosts`, keys added to the agent on first use, no agent/X11 forwarding. Machine-specific hosts go in `~/.ssh/config.d/` (untracked), which takes priority.
 
 ---
 
@@ -132,6 +133,7 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 ├── atuin/          # Shell history sync
 ├── fastfetch/      # System info display
 ├── nano/           # Text editor
+├── ssh/            # SSH client
 ├── starship/       # Shell prompt
 ├── tmux/           # Terminal multiplexer
 └── zsh/            # Zsh shell

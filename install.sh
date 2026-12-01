@@ -314,6 +314,16 @@ if is_stowed nano; then
     fi
 fi
 
+# stow creates ~/.ssh with default permissions if it didn't exist; ssh wants it private
+if is_stowed ssh; then
+    if chmod 700 "$HOME/.ssh"; then
+        ok "Set ~/.ssh permissions to 700"
+    else
+        warn "Couldn't set ~/.ssh permissions; run: chmod 700 ~/.ssh"
+        problems+=("~/.ssh permissions not set to 700")
+    fi
+fi
+
 # TPM isn't self-installing (zinit is, on first shell start)
 if is_stowed tmux; then
     if [[ -d "$HOME/.tmux/plugins/tpm" ]]; then

@@ -1,0 +1,27 @@
+  Press the prefix, Ctrl+b, let go, then the key.
+  The status bar shows PREFIX while it's waiting.
+
+  WINDOWS (tabs)                     PANES (splits)
+  c        new window                %        split left | right
+  1-9      go to window              "        split top / bottom
+  n / p    next / previous           arrows   move between panes
+  ,        rename window             z        zoom pane (toggle)
+  &        close window              x        close pane
+  w        pick from a list          Ctrl+arrows  resize pane
+                                     space    cycle layouts
+                                     q        show pane numbers
+
+  SESSIONS                           COPY & SCROLL
+  d        detach (keeps running)    [        scroll / copy mode
+  s        pick a session            mouse    scroll, drag to copy
+  $        rename session            Ctrl+Space then Alt+w  copy
+  tmux a   reattach (in a shell)     ]        paste
+                                     q        leave copy mode
+
+  THIS CONFIG                        PLUGINS
+  ?        this cheat sheet          I        install plugins
+  F1       every key binding         U        update plugins
+  r        reload the config         Ctrl+s   save sessions
+  /        what does a key do?       Ctrl+r   restore sessions
+
+                    press any key to close

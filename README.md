@@ -80,7 +80,7 @@ Also: `cp -i` / `mv -i` (confirm overwrite), `mkdir -p`, `reload` (`exec zsh`), 
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `installpkg`      | `fzf` picker over repos + AUR, installs the selection (**Alt+i**)                                                                                                    |
 | `removepkg`       | `fzf` picker over installed packages, removed with unneeded deps; preview shows reverse deps                                                                         |
-| `updatepkg`       | Browse pending repo + AUR updates in `fzf`, then run a full `yay -Syu`                                                                                               |
+| `updatepkg`       | Pick pending updates in `fzf` (TAB for several); AUR ones upgrade alone, official ones only all at once                                                              |
 | `fzfkill`         | `fzf` process picker sorted by CPU, with signal choice                                                                                                               |
 | `fzfdel`          | `fzf` file picker with eza / bat previews, moves selection to trash (**Alt+x**)                                                                                      |
 | `extract <file>`  | Universal archive extractor (tar.*, zip, rar, 7z, gz, xz, zst, iso, deb, ...), falls back to bsdtar / 7z                                                             |

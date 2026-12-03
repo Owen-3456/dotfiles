@@ -590,41 +590,78 @@ removepkg() {
     sudo pacman -Rns --noconfirm "${pkgs[@]}"
 }
 
-# Updatepkg: browse pending updates with fzf, then run a full system upgrade.
-# Arch doesn't support upgrading only some packages (a partial upgrade can break
-# shared libraries), so this always upgrades everything. checkupdates uses a
-# temporary database copy, so listing never syncs the real one.
+# Updatepkg: pick pending updates in fzf (TAB for several) and upgrade them.
+# The list is checked against a freshly synced temporary copy of the package
+# database (checkupdates), so it's current without touching the real one.
+# Arch doesn't support upgrading only some official packages (a partial
+# upgrade can break shared libraries), so picking any official package offers
+# upgrading all of them. AUR packages can be upgraded one by one, but only once
+# the official packages are up to date, so that's done first when needed.
 updatepkg() {
     _require_cmd fzf || return 1
     _require_cmd checkupdates || return 1
 
-    local repo_updates aur_updates
-    repo_updates=$(checkupdates 2>/dev/null)
-    [[ -n "$_AUR_HELPER" ]] && aur_updates=$($_AUR_HELPER -Qua 2>/dev/null)
+    echo "Checking for updates..."
+    local -a repo aur
+    repo=("${(@f)$(checkupdates 2>/dev/null)}")
+    [[ -n "$_AUR_HELPER" ]] && aur=("${(@f)$($_AUR_HELPER -Qua 2>/dev/null)}")
+    repo=(${repo:#}) aur=(${aur:#})  # drop empty lines
 
-    local all_updates
-    all_updates=$(printf '%s\n%s\n' "$repo_updates" "$aur_updates" | sed '/^$/d')
-    if [[ -z "$all_updates" ]]; then
+    if (( ${#repo} + ${#aur} == 0 )); then
         echo "System already up to date."
         return 0
     fi
 
-    local preview_cmd='pacman -Si {1} 2>/dev/null | head -40'
-    [[ -n "$_AUR_HELPER" ]] && preview_cmd="$_AUR_HELPER -Si {1} 2>/dev/null | head -40"
+    # One line per update, tagged with where it comes from: "repo  name  1.0 -> 1.1"
+    local -a lines
+    local l
+    for l in "${repo[@]}"; do lines+=("repo  $l"); done
+    for l in "${aur[@]}"; do lines+=("aur   $l"); done
 
-    local count=$(echo "$all_updates" | wc -l)
-    echo "$all_updates" | fzf \
-        --header="$count update(s) pending. ENTER to upgrade everything, ESC to cancel" \
-        --preview "$preview_cmd" \
-        --preview-window=right:60%:wrap >/dev/null || {
-        echo "Cancelled."
+    local preview="pacman -Si {2} 2>/dev/null | head -40"
+    [[ -n "$_AUR_HELPER" ]] && preview="if [[ {1} == aur ]]; then $_AUR_HELPER -Si {2}; else pacman -Si {2}; fi 2>/dev/null | head -40"
+
+    local selected
+    selected=$(printf '%s\n' "${lines[@]}" | fzf --multi \
+        --header="${#repo} official + ${#aur} AUR update(s). TAB to select, Ctrl+A for all, ENTER to upgrade" \
+        --bind 'ctrl-a:select-all' \
+        --preview "$preview" \
+        --preview-window=right:60%:wrap)
+    if [[ -z "$selected" ]]; then
+        echo "No packages selected."
         return 0
-    }
+    fi
 
-    if [[ -n "$_AUR_HELPER" ]]; then
-        $_AUR_HELPER -Syu
-    else
-        sudo pacman -Syu
+    local -a picked_repo picked_aur
+    local src name
+    while read -r src name _; do
+        [[ $src == repo ]] && picked_repo+=("$name") || picked_aur+=("$name")
+    done <<< "$selected"
+
+    # Official packages are all-or-nothing, and AUR builds need them current first
+    if (( ${#repo} )); then
+        local why ans
+        if (( ${#picked_repo} )); then
+            why="Official packages can only be upgraded together (upgrading some can break others)."
+        else
+            why="The AUR packages need the ${#repo} pending official update(s) installed first."
+        fi
+        echo "$why"
+        read "ans?Upgrade all ${#repo} official package(s) now? [Y/n] "
+        if [[ -n "$ans" && "$ans" != [Yy]* ]]; then
+            echo "Cancelled; nothing was upgraded."
+            return 0
+        fi
+        sudo pacman -Syu || return 1
+    elif (( ${#picked_aur} )); then
+        # Nothing official was pending; -Syu (not -Sy) still syncs the database
+        # without risking a partial upgrade if an update landed just now
+        sudo pacman -Syu || return 1
+    fi
+
+    if (( ${#picked_aur} )); then
+        echo "Upgrading from the AUR: ${picked_aur[*]}"
+        $_AUR_HELPER -S --needed "${picked_aur[@]/#/aur/}"
     fi
 }
 
